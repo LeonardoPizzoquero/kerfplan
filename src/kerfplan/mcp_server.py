@@ -11,6 +11,7 @@ from typing_extensions import TypedDict  # pydantic rejects typing.TypedDict on 
 from kerfplan.algorithms import lower_bound
 from kerfplan.planner import Piece, Stock
 from kerfplan.planner import plan_cuts as build_plan
+from kerfplan.sheets import Panel, lower_bound_sheets, plan_sheets
 
 mcp = MCPServer("kerfplan")
 
@@ -52,6 +53,47 @@ def minimum_bars(bar_length: int, pieces: list[PieceInput], kerf: int = 0) -> di
     material before planning, or to judge a plan made elsewhere."""
     order = [(p["length"], p["qty"]) for p in pieces]
     return {"lower_bound": lower_bound(bar_length, kerf, order)}
+
+
+class PanelInput(TypedDict):
+    width: int
+    height: int
+    qty: int
+    label: NotRequired[str]
+    rotate: NotRequired[bool]
+
+
+def _panels(panels: list[PanelInput]) -> list[Panel]:
+    return [
+        Panel(p["width"], p["height"], p["qty"], p.get("label", ""), p.get("rotate", True)) for p in panels
+    ]
+
+
+@mcp.tool(structured_output=True)
+def plan_sheet_cuts(
+    sheet_width: int, sheet_height: int, panels: list[PanelInput], kerf: int = 0, trim: int = 0
+) -> dict[str, Any]:
+    """Build a 2D cutting plan for sheets (MDF, plywood, steel, glass) with guillotine cuts,
+    as on a panel saw. Sizes are integers in mm.
+
+    panels: what must be cut: width, height, qty, optional label, and rotate=false when the
+            grain (or a pattern) fixes the panel's orientation.
+    kerf: saw blade width in mm. trim: edge cut off every side of a sheet (damaged edges).
+
+    Returns each distinct sheet layout (panel positions from the sheet corner, how many sheets
+    are cut that way, the largest offcut left), sheets used, a proven lower bound on sheets
+    (sheets_used == lower_bound means optimal) and efficiency %."""
+    return plan_sheets(sheet_width, sheet_height, _panels(panels), kerf=kerf, trim=trim).to_dict()
+
+
+@mcp.tool(structured_output=True)
+def minimum_sheets(
+    sheet_width: int, sheet_height: int, panels: list[PanelInput], kerf: int = 0, trim: int = 0
+) -> dict[str, int]:
+    """Proven lower bound on how many sheets any plan needs, to quote material before planning."""
+    return {
+        "lower_bound": lower_bound_sheets(sheet_width, sheet_height, _panels(panels), kerf=kerf, trim=trim)
+    }
 
 
 def run() -> None:

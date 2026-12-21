@@ -28,6 +28,14 @@ MESSAGES: dict[str, dict[str, str]] = {
         "csv_header": "count,stock,cuts_mm,leftover_mm,reusable",
         "yes": "yes",
         "no": "no",
+        "sheets_title": "Cutting plan: {sheets} sheets of {size} mm, {efficiency} of the material used",
+        "sheets_bound_optimal": "  Proven minimum: {bound} sheets (this plan is optimal)",
+        "sheets_bound_gap": "  Proven minimum: {bound} sheets (this plan is at most {gap} above optimal)",
+        "sheets_layout": "{count:>4}×  {panels}",
+        "sheets_offcut": "       largest offcut: {offcut}",
+        "minimum_sheets": "Proven minimum: {bound} sheets of {size} mm",
+        "error_no_panels": "error: no panels given; use --panel WIDTHxHEIGHTxQTY or --panels-csv FILE",
+        "sheets_csv_header": "layout,sheets,x_mm,y_mm,width_mm,height_mm,rotated,label",
     },
     "pt-BR": {
         "title": "Plano de corte: {bars} barras, aproveitamento de {efficiency}",
@@ -50,6 +58,18 @@ MESSAGES: dict[str, dict[str, str]] = {
         "csv_header": "quantidade;barra;cortes_mm;sobra_mm;reaproveitar",
         "yes": "sim",
         "no": "nao",
+        "sheets_title": "Plano de corte: {sheets} chapas de {size} mm, aproveitamento de {efficiency}",
+        "sheets_bound_optimal": "  Mínimo comprovado: {bound} chapas (este plano é ótimo)",
+        "sheets_bound_gap": (
+            "  Mínimo comprovado: {bound} chapas (este plano está no máximo {gap} acima do ótimo)"
+        ),
+        "sheets_layout": "{count:>4}×  {panels}",
+        "sheets_offcut": "       maior retalho: {offcut}",
+        "minimum_sheets": "Mínimo comprovado: {bound} chapas de {size} mm",
+        "error_no_panels": (
+            "erro: nenhuma peça informada; use --panel LARGURAxALTURAxQTD ou --panels-csv ARQUIVO"
+        ),
+        "sheets_csv_header": "plano;chapas;x_mm;y_mm;largura_mm;altura_mm;girada;nome",
     },
 }
 

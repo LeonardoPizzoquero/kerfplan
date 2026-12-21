@@ -17,9 +17,11 @@ or with First Fit Decreasing. kerfplan plans with the real shop-floor rules:
 - **several bar sizes** at once
 - a **proven lower bound** (Martello–Toth L2): when the plan reaches it, kerfplan says the plan is optimal
 
+It also cuts **sheets** (2D, guillotine cuts, grain direction): see [Sheets (2D)](#sheets-2d).
+
 It ships as a stdlib-only library, a CLI (English, with Brazilian Portuguese
 output on request), an MCP server for AI agents, and a [web app](web/) that runs
-the same solver in the browser.
+the same 1D solver in the browser.
 
 ## Results
 
@@ -87,6 +89,52 @@ Cutting plan: 13 bars, 95.6% of the material used
 
 `kerfplan bound --stock 6000 --piece 1200x10` prints the proven minimum number of bars.
 
+## Sheets (2D)
+
+`kerfplan sheets` cuts rectangular panels from sheets of MDF, plywood, steel or glass, with
+**guillotine cuts only** (every cut crosses the whole piece, as on a panel saw), saw kerf,
+edge trim, and panels whose **grain** fixes their orientation.
+
+```bash
+kerfplan sheets --sheet 2750x1850 --kerf 4 --trim 10 \
+  --panel 700x550x8:side --panel 760x530x12:shelf --panel 700x396x8:door:grain
+```
+
+```
+Cutting plan: 3 sheets of 2750×1850 mm, 66.4% of the material used
+  Proven minimum: 3 sheets (this plan is optimal)
+
+   1×  700×550 (side) ×8 + 700×396 (door) ×3
+       largest offcut: 514×1404
+   1×  760×530 (shelf) ×10
+       largest offcut: 2730×302
+   ...
+```
+
+| Option | Meaning |
+|---|---|
+| `--sheet 2750x1850` | sheet size in mm |
+| `--panel 700x396x8:door:grain` | 8 panels of 700 × 396 mm, labelled, kept in this orientation. Repeatable |
+| `--panels-csv order.csv` | width, height, quantity, label, grain (`yes`/`sim`) |
+| `--no-rotate` | keep the orientation of every panel |
+| `--kerf 4`, `--trim 10` | saw blade width; edge cut off every side of a sheet |
+| `--csv-out plan.csv` | every panel position (x, y from the sheet corner) for the saw |
+
+`--json` gives each layout's panel positions; `kerfplan sheet-bound` prints the proven minimum.
+
+Results on 40 generated orders (10 per family) of 2750 × 1850 mm sheets, kerf 4 mm, trim 10 mm:
+sheets above the proven lower bound. Reproduce with `python benchmarks/sheets.py`.
+
+| solver | cabinets (bound 23) | mixed (18) | strips (31) | large (31) | total |
+|---|---|---|---|---|---|
+| shelf FFDH (what simple tools do) | 5 | 5 | 11 | 12 | **33** |
+| `portfolio` (guillotine heuristics) | 3 | 3 | 3 | 8 | **17** |
+| `best` (portfolio + local search) | 3 | 3 | 2 | 7 | **15** |
+
+That is **55% fewer extra sheets than shelf packing**. The lower bound counts area and panels
+that can never share a sheet, so it is weaker than in 1D: part of the remaining gap is the
+bound, not the plan.
+
 ## Python
 
 ```python
@@ -94,6 +142,13 @@ from kerfplan import Piece, Stock, plan_cuts
 
 plan = plan_cuts([Stock(6000)], [Piece(1200, 10), Piece(850, 25)], kerf=3, min_leftover=300)
 print(plan.efficiency_pct, plan.lower_bound, plan.patterns[0])
+
+from kerfplan import Panel, plan_sheets
+
+sheets = plan_sheets(
+    2750, 1850, [Panel(700, 550, 8, "side"), Panel(700, 396, 8, "door", rotate=False)], kerf=4, trim=10
+)
+print(sheets.sheets_used, sheets.lower_bound, sheets.layouts[0].placements[0])
 ```
 
 ## For AI agents (MCP)
@@ -106,13 +161,15 @@ claude mcp add kerfplan -- kerfplan mcp
 |---|---|
 | `plan_cuts(stocks, pieces, kerf, min_leftover)` | full cutting plan, scrap, reusable leftovers, efficiency, optimality bound |
 | `minimum_bars(bar_length, pieces, kerf)` | proven minimum number of bars, to quote material before planning |
+| `plan_sheet_cuts(sheet_width, sheet_height, panels, kerf, trim)` | 2D plan for sheets: panel positions per layout, offcuts, optimality bound |
+| `minimum_sheets(sheet_width, sheet_height, panels, kerf, trim)` | proven minimum number of sheets |
 
 Then ask your agent: *"I need 10 pieces of 1200 and 25 of 850 from 6 m tubes,
 3 mm saw, and I have 3 offcuts of 2.4 m. What's the plan?"*
 
 ## Limitations
 
-- 1D only. 2D sheet cutting (MDF, glass) is on the roadmap.
+- Sheets: one sheet size per plan, rectangular panels, guillotine cuts; the web app has 1D only for now.
 - With several bar sizes or limited stock, the planner uses the pattern heuristic without local search.
 - Lengths are integers in mm.
 

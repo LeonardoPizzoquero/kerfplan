@@ -1,6 +1,6 @@
 ---
 name: kerfplan
-description: Plan how to cut bars, tubes, aluminium profiles or timber with the least waste, using the kerfplan MCP tools. Use when the user describes an order of pieces to cut from stock lengths (e.g. "10 pieces of 1200 mm from 6 m bars"), mentions saw kerf, offcuts, or asks how many bars to buy.
+description: Plan how to cut bars, tubes, aluminium profiles, timber or sheets (MDF, plywood, steel, glass) with the least waste, using the kerfplan MCP tools. Use when the user describes an order of pieces to cut from stock lengths (e.g. "10 pieces of 1200 mm from 6 m bars") or panels to cut from sheets (e.g. "cabinet parts from 2750x1850 MDF"), mentions saw kerf, offcuts, grain, or asks how many bars or sheets to buy.
 ---
 
 # Cutting plans with kerfplan
@@ -19,4 +19,14 @@ description: Plan how to cut bars, tubes, aluminium profiles or timber with the 
 4. When they use the CLI, offer the CSV for the shop floor (`kerfplan plan ... --csv-out plan.csv`),
    and `--lang pt-BR` for Brazilian Portuguese output.
 
-Do not invent kerf or leftover values silently. Either ask, or state the assumption.
+## Sheets (2D)
+
+1. Collect: sheet size (common MDF in Brazil: 2750 × 1850 mm), panels (width × height × quantity),
+   kerf (3–5 mm), edge trim (often 10 mm), and which panels have grain or a pattern that must not
+   rotate (doors and visible fronts usually do).
+2. Call `plan_sheet_cuts` (or `minimum_sheets` to quote material).
+3. Answer with sheets used, efficiency, whether it is optimal (sheets_used == lower_bound), and
+   each layout: how many sheets are cut that way, the panels on it, and the largest offcut.
+   The CLI writes every panel position with `kerfplan sheets ... --csv-out plan.csv`.
+
+Do not invent kerf, trim or leftover values silently. Either ask, or state the assumption.

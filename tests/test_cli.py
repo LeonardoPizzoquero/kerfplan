@@ -3,8 +3,16 @@ from pathlib import Path
 
 import pytest
 
-from kerfplan.cli import InputError, main, parse_length_spec, read_pieces_csv
+from kerfplan.cli import (
+    InputError,
+    main,
+    parse_length_spec,
+    parse_panel_spec,
+    parse_sheet_spec,
+    read_pieces_csv,
+)
 from kerfplan.i18n import Messages, resolve_language
+from kerfplan.sheets import Panel
 
 
 def run(capsys: pytest.CaptureFixture[str], *argv: str) -> tuple[int, str, str]:
@@ -107,9 +115,90 @@ def test_bound_command(capsys: pytest.CaptureFixture[str]) -> None:
         ["plan", "--stock", "3000", "--piece", "3500x1"],
         ["plan", "--stock", "6000", "--piece", "nonsense"],
         ["bound", "--stock", "6000"],
+        ["sheets", "--sheet", "2750x1850"],
+        ["sheets", "--sheet", "2750", "--panel", "100x100x1"],
+        ["sheets", "--sheet", "1000x500", "--panel", "1200x100x1"],
+        ["sheets", "--sheet", "1000x500", "--panel", "100x100x1:a:sideways"],
+        ["sheet-bound", "--sheet", "1000x500"],
     ],
 )
 def test_errors_exit_with_code_2(capsys: pytest.CaptureFixture[str], argv: list[str]) -> None:
     code, _, err = run(capsys, *argv)
     assert code == 2
     assert err.startswith("error:")
+
+
+@pytest.mark.parametrize(
+    ("spec", "expected"),
+    [
+        ("700x550", Panel(700, 550, 1)),
+        ("700x550x8", Panel(700, 550, 8)),
+        ("700x550x8:side", Panel(700, 550, 8, "side")),
+        ("700X396x4:door:grain", Panel(700, 396, 4, "door", rotate=False)),
+    ],
+)
+def test_parse_panel_spec(spec: str, expected: Panel) -> None:
+    assert parse_panel_spec(spec) == expected
+
+
+@pytest.mark.parametrize("spec", ["700", "axb", "700x0x1", "1x2x3x4", "700x550x1:x:flip"])
+def test_parse_panel_spec_rejects_bad_input(spec: str) -> None:
+    with pytest.raises(InputError):
+        parse_panel_spec(spec)
+
+
+def test_parse_sheet_spec() -> None:
+    assert parse_sheet_spec("2750x1850") == (2750, 1850)
+    for bad in ("2750", "0x10", "ax1"):
+        with pytest.raises(InputError):
+            parse_sheet_spec(bad)
+
+
+def test_sheets_text_output_in_both_languages(capsys: pytest.CaptureFixture[str]) -> None:
+    args = ["sheets", "--sheet", "2000x1000", "--panel", "1000x500x5:q"]
+    code, out, _ = run(capsys, *args)
+    assert code == 0
+    assert "2 sheets of 2000×1000 mm" in out
+    assert "this plan is optimal" in out
+    assert "1000×500 (q) ×4" in out
+    code, out, _ = run(capsys, *args, "--lang", "pt-BR")
+    assert "2 chapas de 2000×1000 mm" in out
+    assert "maior retalho: 1500×1000" in out
+
+
+def test_sheets_json_csv_and_grain(capsys: pytest.CaptureFixture[str], tmp_path: Path) -> None:
+    order = tmp_path / "panels.csv"
+    order.write_text("largura;altura;qtd;nome;veio\n1000;400;3;l;sim\n", encoding="utf-8")
+    out_csv = tmp_path / "plan.csv"
+    code, out, _ = run(
+        capsys,
+        "sheets",
+        "--sheet",
+        "1200x1000",
+        "--panels-csv",
+        str(order),
+        "--json",
+        "--csv-out",
+        str(out_csv),
+    )
+    assert code == 0
+    plan = json.loads(out)
+    assert plan["sheets_used"] == 2  # grain-locked: two per sheet, not three
+    assert all(not p["rotated"] for layout in plan["layouts"] for p in layout["placements"])
+    rows = out_csv.read_text(encoding="utf-8").splitlines()
+    assert rows[0] == "layout,sheets,x_mm,y_mm,width_mm,height_mm,rotated,label"
+    assert len(rows) == 1 + 3
+    code, out, _ = run(
+        capsys, "sheets", "--sheet", "1200x1000", "--panel", "1000x400x3", "--no-rotate", "--json"
+    )
+    assert json.loads(out)["sheets_used"] == 2
+
+
+def test_sheet_bound_command(capsys: pytest.CaptureFixture[str]) -> None:
+    code, out, _ = run(capsys, "sheet-bound", "--sheet", "2000x1000", "--panel", "1100x600x3", "--json")
+    assert code == 0
+    assert json.loads(out) == {"sheet_width": 2000, "sheet_height": 1000, "lower_bound": 3}
+    code, out, _ = run(
+        capsys, "sheet-bound", "--sheet", "2000x1000", "--panel", "1100x600x3", "--lang", "pt-BR"
+    )
+    assert "Mínimo comprovado: 3 chapas de 2000×1000 mm" in out
