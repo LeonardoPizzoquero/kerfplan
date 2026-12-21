@@ -4,7 +4,7 @@
 
 **Cutting plans for bars, tubes and profiles that waste less, for small shops and their AI agents.**
 
-[Português](README.pt-BR.md)
+[Português](README.pt-BR.md) · **Try it in the browser: [kerfplan.leonardopizzoquero.dev](https://kerfplan.leonardopizzoquero.dev)**
 
 A metalwork, aluminium-frame or furniture shop gets an order ("10 × 1200 mm,
 25 × 850 mm, ...") and has to cut it from 6 m bars. Most shops plan by hand
@@ -42,7 +42,7 @@ from 14% (FFD) to 4%.
 
 ## In the browser
 
-[`web/`](web/) is a static site: fill in the order, get the plan drawn to scale under a
+[kerfplan.leonardopizzoquero.dev](https://kerfplan.leonardopizzoquero.dev) runs the static site in [`web/`](web/): fill in the order, get the plan drawn to scale under a
 tape measure, download it as CSV or print it for the saw. The solver is a TypeScript port of
 this library, and CI checks that both return exactly the same plans (see
 [web/README.md](web/README.md)). Nothing is sent to a server.
