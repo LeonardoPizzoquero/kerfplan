@@ -3,7 +3,7 @@ metal or furniture shop asking "how do I cut this order with the least waste?").
 
 from __future__ import annotations
 
-from typing import TypedDict
+from typing_extensions import TypedDict  # pydantic needs this on Python < 3.12
 
 from mcp.server import MCPServer
 
