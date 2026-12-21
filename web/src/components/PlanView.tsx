@@ -21,7 +21,7 @@ function tapeSteps(longest: number): { major: number; minor: number } {
 }
 
 /** A tape-measure ruler spanning the longest bar, so every bar below is read to scale. */
-function Tape({ longest, tr }: { longest: number; tr: Translator }) {
+export function Tape({ longest, tr }: { longest: number; tr: Translator }) {
   const { major, minor } = tapeSteps(longest);
   const ticks: number[] = [];
   for (let mm = 0; mm <= longest; mm += minor) ticks.push(mm);

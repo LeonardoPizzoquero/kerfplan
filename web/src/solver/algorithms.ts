@@ -17,7 +17,8 @@ export type Order = ReadonlyArray<readonly [number, number]>;
 /** Piece length -> count, like Python's `Counter[int]`. Only positive counts are kept. */
 export type Multiset = Map<number, number>;
 
-export type ErrorCode = 'invalidPiece' | 'pieceTooLong' | 'noStock' | 'stockRanOut';
+export type ErrorCode =
+  'invalidPiece' | 'pieceTooLong' | 'noStock' | 'stockRanOut' | 'trimTooLarge' | 'invalidPanel' | 'panelTooLarge';
 
 /** A problem with the order itself, with a code the page translates. */
 export class KerfplanError extends Error {

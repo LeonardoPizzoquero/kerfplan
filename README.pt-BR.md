@@ -27,8 +27,9 @@ algoritmos com IA.
 
 ## No navegador
 
-O site [kerfplan.leonardopizzoquero.dev](https://kerfplan.leonardopizzoquero.dev) vem da pasta [`web/`](web/): você informa o pedido e recebe o plano desenhado
-em escala, sob uma trena, para baixar em CSV ou imprimir para a serra. O cálculo é uma versão
+O site [kerfplan.leonardopizzoquero.dev](https://kerfplan.leonardopizzoquero.dev) vem da pasta [`web/`](web/): você informa um pedido de barras ou de chapas e recebe o plano desenhado
+em escala, sob uma trena (nas chapas, cada plano de corte com as peças, a serra, o refilo e o
+maior retalho), para baixar em CSV ou imprimir para a serra. O cálculo é uma versão
 em TypeScript desta biblioteca, e o CI confere que as duas dão exatamente os mesmos planos.
 Nada é enviado para servidor.
 

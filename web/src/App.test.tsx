@@ -71,4 +71,58 @@ describe('App', () => {
     await user.click(screen.getByRole('button', { name: 'Calculate plan' }));
     expect(await screen.findByRole('alert')).toHaveTextContent('(7000 mm) is longer than every bar (6000 mm)');
   });
+
+  it('switches to sheets, solves an example and draws every layout', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await screen.findByRole('region', { name: 'Cutting plan' });
+    await user.click(screen.getByRole('button', { name: 'Sheets' }));
+    expect(screen.getByRole('button', { name: 'Sheets' })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('table', { name: 'Panels to cut' })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'plywood shelving' }));
+    const plan = await screen.findByRole('region', { name: 'Cutting plan' });
+    expect(
+      await within(plan).findByText('5 sheets of 2440×1220 mm, and 85.0% of the material ends up as panels.'),
+    ).toBeInTheDocument();
+    expect(within(plan).getByText('No plan can use fewer sheets than this one.')).toBeInTheDocument();
+    expect(within(plan).getByText(/Shelf packing, .* needs 6 sheets for this order/)).toBeInTheDocument();
+    const drawings = within(plan).getAllByRole('img');
+    expect(drawings.length).toBeGreaterThan(0);
+    expect(drawings[0]).toHaveAccessibleName(/^3 sheet\(s\) of 2440×1220 mm with A 1180×350 ×6/);
+  });
+
+  it('says 1 sheet in the singular, in Portuguese too', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await screen.findByRole('region', { name: 'Cutting plan' });
+    await user.click(screen.getByRole('button', { name: 'PT' }));
+    await user.click(screen.getByRole('button', { name: 'Chapas' }));
+    await screen.findByText(/do material vira peça/);
+    const panels = screen.getByRole('table', { name: 'Peças a cortar' });
+    for (const button of within(panels)
+      .getAllByRole('button', { name: /Remover linha [2-9]/ })
+      .reverse()) {
+      await user.click(button);
+    }
+    const qty = within(panels).getByRole('textbox', { name: 'Qtd 1' });
+    await user.clear(qty);
+    await user.type(qty, '1');
+    await user.click(screen.getByRole('button', { name: 'Calcular plano' }));
+    expect(await screen.findByText(/^1 chapa de 2750×1850 mm, e .* do material vira peça\.$/)).toBeInTheDocument();
+  });
+
+  it('explains when a panel is bigger than the sheet', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await screen.findByRole('region', { name: 'Cutting plan' });
+    await user.click(screen.getByRole('button', { name: 'Sheets' }));
+    await screen.findByText(/of the material ends up as panels/);
+    const width = screen.getByRole('textbox', { name: 'Width (mm) 1' });
+    await user.clear(width);
+    await user.type(width, '3000');
+    await user.click(screen.getByRole('button', { name: 'Calculate plan' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Panel A does not fit in the usable area of the sheet (2730 × 1830 mm)',
+    );
+  });
 });

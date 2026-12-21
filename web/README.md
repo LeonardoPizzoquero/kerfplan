@@ -1,21 +1,26 @@
 # kerfplan web
 
-The kerfplan cutting-plan calculator as a static site: fill in the bars you have and the pieces
-you need, get the plan drawn to scale under a tape measure, download it as CSV or print it for
-the saw. Everything runs in the browser; nothing is sent to a server.
+The kerfplan cutting-plan calculator as a static site, for bars and for sheets. Bars: fill in the
+bars you have and the pieces you need, get the plan drawn to scale under a tape measure. Sheets:
+fill in the sheet size, saw kerf, edge trim and the panels (ticking grain for panels that must not
+be turned), get every distinct sheet layout drawn to scale with the largest reusable offcut marked.
+Download either plan as CSV or print it as a cutting list for the saw. Everything runs in the
+browser; nothing is sent to a server.
 
 ## How the solver stays honest
 
-`src/solver/` is a line-by-line TypeScript port of `src/kerfplan/algorithms.py` and
-`planner.py`, including a port of CPython's Mersenne Twister so the local search makes the same
-random choices. `scripts/parity_fixtures.py` runs the Python library on 45 orders, 40 knapsack
-fills, 5 shop scenarios and the random generator, and writes the results to
+`src/solver/` is a line-by-line TypeScript port of `src/kerfplan/algorithms.py`, `planner.py`
+and `sheets.py`, including a port of CPython's Mersenne Twister so the local searches make the
+same random choices. `scripts/parity_fixtures.py` runs the Python library on 45 orders, 40
+knapsack fills, 5 shop scenarios, 25 sheet orders (with the shelf packing baseline of
+`benchmarks/sheets.py`), 14 guillotine checks and the random generator, and writes the results to
 `src/solver/__fixtures__/parity.json`. `src/solver/parity.test.ts` requires the TypeScript code to
 return exactly the same plans. CI regenerates the fixtures from Python and fails if they changed
-without being committed.
+without being committed. The one extra field on the TypeScript side is `largestOffcutAt`, where the
+largest offcut starts, which the page needs to draw it.
 
-The local search runs until it stops improving (or for 1 second, as in Python), in a Web Worker
-so the page stays responsive.
+The local searches run until they stop improving (or for 1 second, as in Python), in a Web
+Worker so the page stays responsive.
 
 ## Develop
 
