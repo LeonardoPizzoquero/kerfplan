@@ -1,6 +1,7 @@
 # kerfplan
 
 [![ci](https://github.com/LeonardoPizzoquero/kerfplan/actions/workflows/ci.yml/badge.svg)](https://github.com/LeonardoPizzoquero/kerfplan/actions/workflows/ci.yml)
+[![PyPI](https://img.shields.io/pypi/v/kerfplan)](https://pypi.org/project/kerfplan/)
 
 **Cutting plans for bars, tubes and profiles that waste less, for small shops and their AI agents.**
 
@@ -50,7 +51,7 @@ this library, and CI checks that both return exactly the same plans (see
 ## Install
 
 ```bash
-pip install "kerfplan[mcp] @ git+https://github.com/LeonardoPizzoquero/kerfplan"
+pip install "kerfplan[mcp]"   # or just: pip install kerfplan
 ```
 
 ## CLI
