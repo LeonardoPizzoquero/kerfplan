@@ -2,7 +2,7 @@
 
 **Planos de corte de barras, tubos e perfis que desperdiçam menos, para pequenas indústrias e seus agentes de IA.**
 
-[English](README.md)
+[English](README.md) · **Experimente no navegador: [kerfplan.leonardopizzoquero.dev](https://kerfplan.leonardopizzoquero.dev)**
 
 Uma serralheria, vidraçaria ou marcenaria recebe um pedido ("10 peças de 1200
 mm, 25 de 850 mm...") e precisa cortar tudo de barras de 6 metros. Quase sempre
@@ -25,7 +25,7 @@ algoritmos com IA.
 
 ## No navegador
 
-A pasta [`web/`](web/) é um site estático: você informa o pedido e recebe o plano desenhado
+O site [kerfplan.leonardopizzoquero.dev](https://kerfplan.leonardopizzoquero.dev) vem da pasta [`web/`](web/): você informa o pedido e recebe o plano desenhado
 em escala, sob uma trena, para baixar em CSV ou imprimir para a serra. O cálculo é uma versão
 em TypeScript desta biblioteca, e o CI confere que as duas dão exatamente os mesmos planos.
 Nada é enviado para servidor.
