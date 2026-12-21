@@ -10,11 +10,15 @@ ENV_VAR = "KERFPLAN_LANG"
 
 MESSAGES: dict[str, dict[str, str]] = {
     "en": {
-        "title": "Cutting plan: {bars} bars, {efficiency} of the material used",
+        "bar_one": "bar",
+        "bar_other": "bars",
+        "sheet_one": "sheet",
+        "sheet_other": "sheets",
+        "title": "Cutting plan: {bars}, {efficiency} of the material used",
         "bars_used": "  Bars used: {summary}",
         "waste": "  Scrap: {scrap} | reusable leftovers: {reusable} | lost to the saw: {kerf}",
-        "bound_optimal": "  Proven minimum: {bound} bars (this plan is optimal)",
-        "bound_gap": "  Proven minimum: {bound} bars (this plan is at most {gap} above optimal)",
+        "bound_optimal": "  Proven minimum: {bound} (this plan is optimal)",
+        "bound_gap": "  Proven minimum: {bound} (this plan is at most {gap} above optimal)",
         "header": "{count:>5}  {stock:<14} {cuts:<46} {leftover}",
         "col_count": "Qty",
         "col_stock": "Bar",
@@ -22,27 +26,31 @@ MESSAGES: dict[str, dict[str, str]] = {
         "col_leftover": "Leftover",
         "reusable_mark": " (keep)",
         "offcut_label": "offcut {length}",
-        "minimum_bars": "Proven minimum: {bound} bars of {length} mm",
+        "minimum_bars": "Proven minimum: {bound} of {length} mm",
         "error_no_pieces": "error: no pieces given; use --piece LENGTHxQTY or --pieces-csv FILE",
         "error": "error: {message}",
         "csv_header": "count,stock,cuts_mm,leftover_mm,reusable",
         "yes": "yes",
         "no": "no",
-        "sheets_title": "Cutting plan: {sheets} sheets of {size} mm, {efficiency} of the material used",
-        "sheets_bound_optimal": "  Proven minimum: {bound} sheets (this plan is optimal)",
-        "sheets_bound_gap": "  Proven minimum: {bound} sheets (this plan is at most {gap} above optimal)",
+        "sheets_title": "Cutting plan: {sheets} of {size} mm, {efficiency} of the material used",
+        "sheets_bound_optimal": "  Proven minimum: {bound} (this plan is optimal)",
+        "sheets_bound_gap": "  Proven minimum: {bound} (this plan is at most {gap} above optimal)",
         "sheets_layout": "{count:>4}×  {panels}",
         "sheets_offcut": "       largest offcut: {offcut}",
-        "minimum_sheets": "Proven minimum: {bound} sheets of {size} mm",
+        "minimum_sheets": "Proven minimum: {bound} of {size} mm",
         "error_no_panels": "error: no panels given; use --panel WIDTHxHEIGHTxQTY or --panels-csv FILE",
         "sheets_csv_header": "layout,sheets,x_mm,y_mm,width_mm,height_mm,rotated,label",
     },
     "pt-BR": {
-        "title": "Plano de corte: {bars} barras, aproveitamento de {efficiency}",
+        "bar_one": "barra",
+        "bar_other": "barras",
+        "sheet_one": "chapa",
+        "sheet_other": "chapas",
+        "title": "Plano de corte: {bars}, aproveitamento de {efficiency}",
         "bars_used": "  Barras usadas: {summary}",
         "waste": "  Sucata: {scrap} | sobras reaproveitáveis: {reusable} | perda na serra: {kerf}",
-        "bound_optimal": "  Mínimo comprovado: {bound} barras (este plano é ótimo)",
-        "bound_gap": "  Mínimo comprovado: {bound} barras (este plano está no máximo {gap} acima do ótimo)",
+        "bound_optimal": "  Mínimo comprovado: {bound} (este plano é ótimo)",
+        "bound_gap": "  Mínimo comprovado: {bound} (este plano está no máximo {gap} acima do ótimo)",
         "header": "{count:>5}  {stock:<14} {cuts:<46} {leftover}",
         "col_count": "Qtd",
         "col_stock": "Barra",
@@ -50,7 +58,7 @@ MESSAGES: dict[str, dict[str, str]] = {
         "col_leftover": "Sobra",
         "reusable_mark": " (reaproveitar)",
         "offcut_label": "retalho {length}",
-        "minimum_bars": "Mínimo comprovado: {bound} barras de {length} mm",
+        "minimum_bars": "Mínimo comprovado: {bound} de {length} mm",
         "error_no_pieces": (
             "erro: nenhuma peça informada; use --piece COMPRIMENTOxQTD ou --pieces-csv ARQUIVO"
         ),
@@ -58,14 +66,12 @@ MESSAGES: dict[str, dict[str, str]] = {
         "csv_header": "quantidade;barra;cortes_mm;sobra_mm;reaproveitar",
         "yes": "sim",
         "no": "nao",
-        "sheets_title": "Plano de corte: {sheets} chapas de {size} mm, aproveitamento de {efficiency}",
-        "sheets_bound_optimal": "  Mínimo comprovado: {bound} chapas (este plano é ótimo)",
-        "sheets_bound_gap": (
-            "  Mínimo comprovado: {bound} chapas (este plano está no máximo {gap} acima do ótimo)"
-        ),
+        "sheets_title": "Plano de corte: {sheets} de {size} mm, aproveitamento de {efficiency}",
+        "sheets_bound_optimal": "  Mínimo comprovado: {bound} (este plano é ótimo)",
+        "sheets_bound_gap": ("  Mínimo comprovado: {bound} (este plano está no máximo {gap} acima do ótimo)"),
         "sheets_layout": "{count:>4}×  {panels}",
         "sheets_offcut": "       maior retalho: {offcut}",
-        "minimum_sheets": "Mínimo comprovado: {bound} chapas de {size} mm",
+        "minimum_sheets": "Mínimo comprovado: {bound} de {size} mm",
         "error_no_panels": (
             "erro: nenhuma peça informada; use --panel LARGURAxALTURAxQTD ou --panels-csv ARQUIVO"
         ),
@@ -88,6 +94,10 @@ class Messages:
 
     def t(self, key: str, **values: object) -> str:
         return MESSAGES[self.lang][key].format(**values)
+
+    def count(self, n: int, unit: str) -> str:
+        """``n`` followed by ``unit`` ("bar" or "sheet") in the right number: 1 bar, 2 bars."""
+        return f"{self.number(n)} {MESSAGES[self.lang][f'{unit}_one' if n == 1 else f'{unit}_other']}"
 
     @property
     def csv_delimiter(self) -> str:

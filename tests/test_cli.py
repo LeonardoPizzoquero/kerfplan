@@ -202,3 +202,16 @@ def test_sheet_bound_command(capsys: pytest.CaptureFixture[str]) -> None:
         capsys, "sheet-bound", "--sheet", "2000x1000", "--panel", "1100x600x3", "--lang", "pt-BR"
     )
     assert "Mínimo comprovado: 3 chapas de 2000×1000 mm" in out
+
+
+def test_counts_are_singular_for_one(capsys: pytest.CaptureFixture[str]) -> None:
+    _, out, _ = run(capsys, "sheets", "--sheet", "2000x1000", "--panel", "1000x500")
+    assert "1 sheet of 2000×1000 mm" in out
+    assert "Proven minimum: 1 sheet (" in out
+    _, out, _ = run(capsys, "plan", "--stock", "6000", "--piece", "1000x2", "--lang", "pt-BR")
+    assert "Plano de corte: 1 barra," in out
+    assert "Mínimo comprovado: 1 barra (" in out
+    _, out, _ = run(capsys, "bound", "--stock", "6000", "--piece", "1000x2")
+    assert "Proven minimum: 1 bar of 6000 mm" in out
+    msg = Messages("pt-BR")
+    assert (msg.count(1, "sheet"), msg.count(1200, "bar")) == ("1 chapa", "1.200 barras")

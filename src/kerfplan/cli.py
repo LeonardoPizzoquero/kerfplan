@@ -70,7 +70,7 @@ def render_plan(plan: Plan, msg: Messages) -> str:
     total = sum(p.count for p in plan.patterns)
     summary = ", ".join(f"{count} × {name}" for name, count in plan.bars_used.items())
     lines = [
-        msg.t("title", bars=total, efficiency=msg.percent(plan.efficiency_pct)),
+        msg.t("title", bars=msg.count(total, "bar"), efficiency=msg.percent(plan.efficiency_pct)),
         msg.t("bars_used", summary=summary),
         msg.t(
             "waste", scrap=msg.mm(plan.scrap_mm), reusable=msg.mm(plan.reusable_mm), kerf=msg.mm(plan.kerf_mm)
@@ -79,7 +79,7 @@ def render_plan(plan: Plan, msg: Messages) -> str:
     if plan.lower_bound is not None:
         gap = total - plan.lower_bound
         key = "bound_optimal" if gap == 0 else "bound_gap"
-        lines.append(msg.t(key, bound=plan.lower_bound, gap=gap))
+        lines.append(msg.t(key, bound=msg.count(plan.lower_bound, "bar"), gap=gap))
     lines.append("")
     lines.append(
         msg.t(
@@ -168,11 +168,16 @@ def _panel_name(width: int, height: int, label: str) -> str:
 def render_sheets(plan: SheetPlan, msg: Messages) -> str:
     size = f"{plan.sheet_width}×{plan.sheet_height}"
     lines = [
-        msg.t("sheets_title", sheets=plan.sheets_used, size=size, efficiency=msg.percent(plan.efficiency_pct))
+        msg.t(
+            "sheets_title",
+            sheets=msg.count(plan.sheets_used, "sheet"),
+            size=size,
+            efficiency=msg.percent(plan.efficiency_pct),
+        )
     ]
     gap = plan.sheets_used - plan.lower_bound
     key = "sheets_bound_optimal" if gap == 0 else "sheets_bound_gap"
-    lines += [msg.t(key, bound=plan.lower_bound, gap=gap), ""]
+    lines += [msg.t(key, bound=msg.count(plan.lower_bound, "sheet"), gap=gap), ""]
     for layout in plan.layouts:
         counts = Counter(
             _panel_name(*((p.height, p.width) if p.rotated else (p.width, p.height)), p.label)
@@ -239,7 +244,9 @@ def cmd_bound(args: argparse.Namespace, msg: Messages) -> int:
     length, _, _ = parse_length_spec(args.stock)
     bound = lower_bound(length, args.kerf, [(p.length, p.qty) for p in pieces])
     data = {"stock_length": length, "lower_bound": bound}
-    print(json.dumps(data) if args.json else msg.t("minimum_bars", bound=bound, length=length))
+    print(
+        json.dumps(data) if args.json else msg.t("minimum_bars", bound=msg.count(bound, "bar"), length=length)
+    )
     return 0
 
 
@@ -273,7 +280,11 @@ def cmd_sheet_bound(args: argparse.Namespace, msg: Messages) -> int:
     width, height = parse_sheet_spec(args.sheet)
     bound = lower_bound_sheets(width, height, panels, kerf=args.kerf, trim=args.trim)
     data = {"sheet_width": width, "sheet_height": height, "lower_bound": bound}
-    print(json.dumps(data) if args.json else msg.t("minimum_sheets", bound=bound, size=f"{width}×{height}"))
+    print(
+        json.dumps(data)
+        if args.json
+        else msg.t("minimum_sheets", bound=msg.count(bound, "sheet"), size=f"{width}×{height}")
+    )
     return 0
 
 
