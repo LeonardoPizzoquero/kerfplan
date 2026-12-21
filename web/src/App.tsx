@@ -195,7 +195,7 @@ export default function App() {
 
       <footer className="colophon">
         <p>
-          {t('footerLibrary')} <code>pip install "kerfplan[mcp] @ git+{REPO}"</code>
+          {t('footerLibrary')} <code>pip install kerfplan</code>
         </p>
         <p>
           {t('footerBy')} <a href={AUTHOR}>Leonardo Pizzoquero</a>. {t('license')}

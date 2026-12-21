@@ -1,5 +1,7 @@
 # kerfplan
 
+[![PyPI](https://img.shields.io/pypi/v/kerfplan)](https://pypi.org/project/kerfplan/)
+
 **Planos de corte de barras, tubos e perfis que desperdiçam menos, para pequenas indústrias e seus agentes de IA.**
 
 [English](README.md) · **Experimente no navegador: [kerfplan.leonardopizzoquero.dev](https://kerfplan.leonardopizzoquero.dev)**
@@ -33,7 +35,7 @@ Nada é enviado para servidor.
 ## Instalação
 
 ```bash
-pip install "kerfplan[mcp] @ git+https://github.com/LeonardoPizzoquero/kerfplan"
+pip install "kerfplan[mcp]"   # ou só: pip install kerfplan
 ```
 
 ## Uso
