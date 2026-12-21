@@ -1,0 +1,5 @@
+name = "cutting-stock-1d"
+title = "1D cutting stock with saw kerf"
+summary = "Write solve(L, kerf, items) -> bars. Score = mean(bars used / proven lower bound) over shop-floor-like instances; 1.0 is optimal. Beat First Fit Decreasing."
+direction = "minimize"
+timeout_s = 240

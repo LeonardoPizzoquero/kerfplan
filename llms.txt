@@ -1,0 +1,20 @@
+# cortes
+
+> 1D cutting-stock planner for bars, tubes, profiles and timber: given bar sizes (and offcuts in stock), saw kerf and an order of pieces, returns the cutting plan with fewest bars, scrap vs reusable leftovers, efficiency, and a proven lower bound (bars used == lower_bound means optimal). Lengths are integers in mm.
+
+## Use
+
+- MCP: `cortes mcp` (stdio). Tools: `plan_cuts(stocks=[{length, qty?, label?}], pieces=[{length, qty, label?}], kerf=0, min_leftover=0)`, `minimum_bars(bar_length, pieces, kerf=0)`.
+- CLI: `cortes plano --barra 6000 --peca 1200x10 --serra 3 --json` (English aliases: `plan --stock --piece --kerf --offcut --min-leftover`).
+- Python: `from cortes import Stock, Piece, plan_cuts`.
+
+## Tips for agents
+
+- Ask the user for the saw kerf and the minimum useful leftover if they did not say. Both change the plan.
+- Present the plan grouped by pattern ("5× bar: 850×5 + 430×4, leftover 6 mm").
+- If bars used > lower_bound, say the plan is at most that many bars from optimal.
+
+## Docs
+
+- [README](README.md)
+- [evolab problem](evolab/cutting-stock-1d/README.md)
