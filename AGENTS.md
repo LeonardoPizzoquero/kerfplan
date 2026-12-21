@@ -32,8 +32,8 @@ short path: some DLLs fail to load from long paths.
 | `pytest --cov` | tests; fails below 90% coverage |
 | `python benchmarks/run.py` | solver quality table; run after any solver change |
 
-CI runs lint and types on Python 3.13, and tests on Linux, Windows and macOS
-with Python 3.11 and 3.13.
+CI runs lint and types on Python 3.13, and tests on Linux and Windows with Python 3.11 and
+3.13, and on macOS with Python 3.13 only (hosted macOS runners queue for long).
 
 ## Layout
 
