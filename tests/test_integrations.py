@@ -32,6 +32,24 @@ def test_mcp_tools() -> None:
                 "plan_cuts", {"stocks": [{"length": 6000}], "pieces": [{"length": 2000, "qty": 6}], "kerf": 0}
             )
             assert res.structured_content["bars_used"] == {"6000": 2}
+            assert {"plan_sheet_cuts", "minimum_sheets"} <= names
+            panels = [{"width": 1000, "height": 500, "qty": 5, "label": "q"}]
+            res = await client.call_tool(
+                "plan_sheet_cuts", {"sheet_width": 2000, "sheet_height": 1000, "panels": panels}
+            )
+            plan = res.structured_content
+            assert plan["sheets_used"] == 2
+            assert plan["lower_bound"] == 2
+            assert sum(len(layout["placements"]) * layout["count"] for layout in plan["layouts"]) == 5
+            res = await client.call_tool(
+                "minimum_sheets",
+                {
+                    "sheet_width": 2000,
+                    "sheet_height": 1000,
+                    "panels": [{"width": 1100, "height": 600, "qty": 3}],
+                },
+            )
+            assert res.structured_content == {"lower_bound": 3}
 
     asyncio.run(run())
 

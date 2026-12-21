@@ -65,6 +65,26 @@ Plano de corte: 13 barras, aproveitamento de 95,6%
 | `--csv-out plano.csv` | salva o plano para a produção (com `;`, que abre direto no Excel em português) |
 | `--json` | saída para integrações e agentes |
 
+## Chapas (2D)
+
+`kerfplan sheets` corta peças retangulares de chapas de MDF, compensado, aço ou vidro, só com
+**cortes de guilhotina** (cada corte atravessa a peça inteira, como numa esquadrejadeira),
+espessura da serra, refilo das bordas e peças cujo **veio** fixa a orientação.
+
+```bash
+kerfplan sheets --sheet 2750x1850 --kerf 4 --trim 10 --lang pt-BR \
+  --panel 700x550x8:lateral --panel 760x530x12:prateleira --panel 700x396x8:porta:grain
+```
+
+```
+Plano de corte: 3 chapas de 2750×1850 mm, aproveitamento de 66,4%
+  Mínimo comprovado: 3 chapas (este plano é ótimo)
+```
+
+Em 40 pedidos gerados (chapa 2750 × 1850 mm, serra de 4 mm, refilo de 10 mm), o método de
+prateleiras das ferramentas simples usou **33** chapas acima do mínimo comprovado; o kerfplan
+usou **15**: **55% menos chapas extras**. Rode `python benchmarks/sheets.py` para reproduzir.
+
 ## Com agentes de IA (MCP)
 
 ```bash

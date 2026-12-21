@@ -31,6 +31,7 @@ short path: some DLLs fail to load from long paths.
 | `mypy` | strict type checking of `src/kerfplan` |
 | `pytest --cov` | tests; fails below 90% coverage |
 | `python benchmarks/run.py` | solver quality table; run after any solver change |
+| `python benchmarks/sheets.py` | 2D quality table; run after any change to `sheets.py` |
 | `cd web && npm ci && npm run format:check && npm run lint && npm run typecheck && npm test && npm run build` | the web app; `npm test` includes the parity tests against the Python solvers |
 
 CI runs lint and types on Python 3.13, and tests on Linux and Windows with Python 3.11 and
@@ -42,12 +43,13 @@ CI runs lint and types on Python 3.13, and tests on Linux and Windows with Pytho
 |---|---|
 | `src/kerfplan/algorithms.py` | solvers (`ffd`, `bfd`, `pattern_greedy`, `portfolio`, `best_of`), `best_fill` (exact bitset DP), `lower_bound` (material + Martello–Toth L2), `improve` (local search) |
 | `src/kerfplan/planner.py` | shop-floor planner: several stocks, offcuts, kerf, reusable leftovers |
+| `src/kerfplan/sheets.py` | 2D sheets: guillotine packing heuristics, local search, lower bound, guillotine checker, largest offcut |
 | `src/kerfplan/cli.py` | CLI (`plan`, `bound`, `mcp`), `--json` everywhere |
 | `src/kerfplan/i18n.py` | every user-facing CLI string, in `en` and `pt-BR` |
 | `src/kerfplan/mcp_server.py` | MCP tools `plan_cuts` and `minimum_bars` |
 | `evolab/cutting-stock-1d/` | evolab problem (evaluator, generator, FFD baseline) |
 | `examples/evolab/` | evolved candidates, as submitted to evolab |
-| `benchmarks/run.py` | reproducible results table for the README |
+| `benchmarks/run.py`, `benchmarks/sheets.py` | reproducible results tables (1D and 2D) for the README |
 | `tests/` | one test module per source module, plus `test_integrations.py` (MCP, evolab evaluator) |
 | `web/` | static site (Vite, React, TypeScript): `src/solver/` ports `algorithms.py` and `planner.py`, including CPython's random generator for the local search; `DESIGN.md` holds the visual tokens |
 | `web/scripts/parity_fixtures.py` | writes `web/src/solver/__fixtures__/parity.json` from the Python library; CI regenerates it and fails on any difference |
