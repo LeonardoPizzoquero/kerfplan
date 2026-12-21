@@ -17,7 +17,8 @@ or with First Fit Decreasing. kerfplan plans with the real shop-floor rules:
 - a **proven lower bound** (Martello–Toth L2): when the plan reaches it, kerfplan says the plan is optimal
 
 It ships as a stdlib-only library, a CLI (English, with Brazilian Portuguese
-output on request) and an MCP server for AI agents.
+output on request), an MCP server for AI agents, and a [web app](web/) that runs
+the same solver in the browser.
 
 ## Results
 
@@ -38,6 +39,13 @@ found with an AlphaEvolve-style loop in
 [evolab/cutting-stock-1d](evolab/cutting-stock-1d/)). It generalizes: on the
 `triplets` family, which was never used while evolving it, the excess drops
 from 14% (FFD) to 4%.
+
+## In the browser
+
+[`web/`](web/) is a static site: fill in the order, get the plan drawn to scale under a
+tape measure, download it as CSV or print it for the saw. The solver is a TypeScript port of
+this library, and CI checks that both return exactly the same plans (see
+[web/README.md](web/README.md)). Nothing is sent to a server.
 
 ## Install
 

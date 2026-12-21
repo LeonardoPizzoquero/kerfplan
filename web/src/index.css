@@ -1,0 +1,652 @@
+/* Tokens: see DESIGN.md. Galvanized sheet, graphite ink, steel stock and one tape-yellow accent. */
+:root {
+  --galvanized: #e8ebed;
+  --sheet: #f7f8f9;
+  --graphite: #24282c;
+  --muted: #555d65;
+  --steel: #a7afb6;
+  --steel-light: #bcc3c9;
+  --rule: #c5cbd0;
+  --tape: #f2c230;
+  --tape-edge: #c99d12;
+  --error: #a10f18;
+  --error-wash: #fbeceb;
+
+  --condensed: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+  --body: Barlow, 'Segoe UI', sans-serif;
+
+  color-scheme: light;
+  font-family: var(--body);
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--graphite);
+  background: var(--galvanized);
+  font-variant-numeric: tabular-nums;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+a {
+  color: var(--graphite);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+:focus-visible {
+  outline: 2px solid var(--graphite);
+  outline-offset: 2px;
+}
+
+code {
+  font-size: 0.85em;
+  background: #dde1e4;
+  padding: 0.1em 0.35em;
+  border-radius: 2px;
+  overflow-wrap: anywhere;
+}
+
+.page {
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 28px 32px 48px;
+}
+
+/* Masthead */
+
+.masthead {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px 32px;
+  flex-wrap: wrap;
+  margin-bottom: 28px;
+}
+
+.wordmark {
+  margin: 0;
+  font-family: var(--condensed);
+  font-weight: 700;
+  font-size: 2.75rem;
+  line-height: 1;
+  letter-spacing: -0.01em;
+}
+
+/* The saw cut between "kerf" and "plan": the gap a blade leaves. */
+.wordmark-cut {
+  display: inline-block;
+  width: 0.08em;
+  height: 0.72em;
+  margin: 0 0.06em;
+  background: var(--tape);
+}
+
+.tagline {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 1.05rem;
+}
+
+.masthead-nav {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding-top: 6px;
+}
+
+.language {
+  display: inline-flex;
+  border: 1.5px solid var(--graphite);
+  border-radius: 3px;
+}
+
+.language button {
+  border: 0;
+  background: transparent;
+  color: var(--graphite);
+  padding: 3px 10px;
+  font: 600 0.9rem var(--condensed);
+  cursor: pointer;
+}
+
+.language button[aria-pressed='true'] {
+  background: var(--graphite);
+  color: var(--galvanized);
+}
+
+/* Workbench: the order sheet on the left, the plan on the right */
+
+.workbench {
+  display: grid;
+  grid-template-columns: minmax(330px, 400px) minmax(0, 1fr);
+  gap: 40px;
+  align-items: start;
+}
+
+.order {
+  background: var(--sheet);
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  padding: 22px 22px 24px;
+}
+
+.intro {
+  margin: 0 0 10px;
+  max-width: 36em;
+}
+
+.examples {
+  margin: 0 0 22px;
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+
+.text-button {
+  border: 0;
+  background: none;
+  padding: 0;
+  color: var(--graphite);
+  font: inherit;
+  text-decoration: underline;
+  text-decoration-style: dotted;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.text-button:hover {
+  text-decoration-style: solid;
+}
+
+fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0 0 20px;
+  min-width: 0;
+}
+
+legend {
+  padding: 0;
+  margin-bottom: 2px;
+  font: 600 1.3rem/1.2 var(--condensed);
+}
+
+.hint {
+  color: var(--muted);
+  font-size: 0.85rem;
+  margin: 0 0 8px;
+}
+
+.rows {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.rows th {
+  text-align: left;
+  font-weight: 500;
+  font-size: 0.8rem;
+  color: var(--muted);
+  padding: 0 6px 3px 0;
+}
+
+.rows td {
+  padding: 0 6px 6px 0;
+}
+
+.rows td:last-child {
+  width: 30px;
+  padding-right: 0;
+}
+
+.rows th:nth-child(2),
+.rows td:nth-child(2) {
+  width: 28%;
+}
+
+.input,
+.settings input {
+  width: 100%;
+  padding: 6px 8px;
+  border: 1px solid #b4bbc1;
+  border-radius: 3px;
+  background: #ffffff;
+  color: var(--graphite);
+  font: 500 1rem var(--body);
+  font-variant-numeric: tabular-nums;
+}
+
+.input::placeholder {
+  color: #7d858c;
+}
+
+.input:focus-visible,
+.settings input:focus-visible {
+  outline: 2px solid var(--graphite);
+  outline-offset: 0;
+}
+
+.input.invalid {
+  border-color: var(--error);
+  background: var(--error-wash);
+}
+
+.icon-button {
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 3px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 1.15rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.icon-button:hover:not(:disabled) {
+  color: var(--error);
+}
+
+.icon-button:disabled {
+  opacity: 0.25;
+  cursor: default;
+}
+
+.link-button {
+  border: 0;
+  background: none;
+  padding: 2px 0;
+  color: var(--graphite);
+  font: 500 0.9rem var(--body);
+  text-decoration: underline;
+  text-decoration-style: dotted;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.settings {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  align-items: end;
+}
+
+.settings label {
+  display: grid;
+  gap: 3px;
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+
+.settings + .hint {
+  margin-top: 6px;
+}
+
+.calculate {
+  width: 100%;
+  margin-top: 14px;
+  padding: 10px;
+  border: 0;
+  border-bottom: 3px solid var(--tape-edge);
+  border-radius: 3px;
+  background: var(--tape);
+  color: var(--graphite);
+  font: 700 1.35rem var(--condensed);
+  cursor: pointer;
+}
+
+.calculate:hover:not(:disabled) {
+  filter: brightness(0.96);
+}
+
+.calculate:disabled {
+  cursor: progress;
+  opacity: 0.75;
+}
+
+.error {
+  margin: 14px 0 0;
+  padding: 8px 10px;
+  border-left: 3px solid var(--error);
+  background: var(--error-wash);
+  color: var(--error);
+  font-size: 0.92rem;
+}
+
+/* The plan */
+
+.result {
+  min-width: 0;
+}
+
+.empty {
+  color: var(--muted);
+}
+
+.plan-title {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.summary {
+  margin: 0 0 8px;
+  max-width: 24em;
+  font: 700 clamp(1.9rem, 3.2vw, 2.7rem) / 1.08 var(--condensed);
+  letter-spacing: -0.005em;
+}
+
+.verdict {
+  margin: 0;
+  font-weight: 500;
+}
+
+.comparison {
+  margin: 0;
+  color: var(--muted);
+}
+
+.figures {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 32px;
+  margin: 20px 0;
+}
+
+.figures dt {
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+
+.figures dd {
+  margin: 0;
+  font: 600 1.35rem var(--condensed);
+}
+
+.plan-tools {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 24px;
+  margin-bottom: 14px;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  font-size: 0.88rem;
+}
+
+.legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.legend b {
+  font-weight: 600;
+}
+
+.swatch {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+}
+
+.swatch-keep {
+  background: var(--steel);
+  box-shadow: inset -4px 0 0 var(--tape);
+}
+
+.swatch-scrap {
+  background: repeating-linear-gradient(135deg, var(--steel) 0 3px, var(--graphite) 3px 4px);
+}
+
+.actions {
+  display: flex;
+  gap: 8px;
+}
+
+.quiet-button {
+  border: 1px solid #8d969e;
+  border-radius: 3px;
+  background: transparent;
+  color: var(--graphite);
+  padding: 5px 11px;
+  font: 500 0.9rem var(--body);
+  cursor: pointer;
+}
+
+.quiet-button:hover {
+  border-color: var(--graphite);
+}
+
+/* The bench: tape on top, bars below, all on one scale */
+
+.bench-row {
+  display: grid;
+  grid-template-columns: 3.4rem minmax(0, 1fr);
+  gap: 0 10px;
+  align-items: start;
+}
+
+.tape {
+  position: relative;
+  height: 30px;
+  background: var(--tape);
+  border-radius: 2px;
+  box-shadow: inset 0 -2px 0 var(--tape-edge);
+}
+
+.tick {
+  position: absolute;
+  top: 0;
+  width: 1px;
+  height: 6px;
+  background: var(--graphite);
+}
+
+.tick-half {
+  height: 10px;
+}
+
+.tick-major {
+  height: 15px;
+  width: 1.5px;
+}
+
+.tick-label {
+  position: absolute;
+  top: 12px;
+  left: 4px;
+  font: 600 0.8rem var(--condensed);
+  white-space: nowrap;
+}
+
+.patterns {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.pattern {
+  margin-top: 14px;
+}
+
+.count {
+  font: 700 1.55rem/34px var(--condensed);
+  text-align: right;
+}
+
+.bar {
+  display: flex;
+  height: 34px;
+  background: linear-gradient(var(--steel-light), var(--steel));
+}
+
+.bar > span {
+  flex: none;
+  height: 100%;
+}
+
+.piece {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  color: #ffffff;
+  font: 600 0.9rem var(--condensed);
+  white-space: nowrap;
+}
+
+/* The kerf: material the blade turns into dust. */
+.cut {
+  background: var(--graphite);
+  min-width: 1.5px;
+}
+
+.rest-keep {
+  box-shadow: inset -5px 0 0 var(--tape);
+}
+
+.rest-scrap {
+  background: repeating-linear-gradient(135deg, transparent 0 5px, rgb(36 40 44 / 0.55) 5px 6px);
+}
+
+.cuts {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 0.86rem;
+}
+
+.cuts > span:first-child {
+  color: var(--graphite);
+  font-weight: 500;
+}
+
+.rest-note {
+  margin-left: 14px;
+  white-space: nowrap;
+}
+
+.keep-tag {
+  margin-left: 6px;
+  padding: 0 5px;
+  border-radius: 2px;
+  background: var(--tape);
+  color: var(--graphite);
+  font: 600 0.85rem var(--condensed);
+}
+
+/* One motion moment: each new plan's bars are cut in from the left, row after row. */
+@keyframes cut-in {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+.pattern .bar {
+  animation: cut-in 480ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation-delay: calc(min(var(--row, 0), 10) * 55ms);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pattern .bar {
+    animation: none;
+  }
+}
+
+.colophon {
+  margin-top: 48px;
+  padding-top: 14px;
+  border-top: 1px solid var(--rule);
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+
+.colophon p {
+  margin: 4px 0;
+}
+
+/* Phones and narrow windows: the plan follows the order sheet. */
+@media (max-width: 900px) {
+  .page {
+    padding: 20px 16px 40px;
+  }
+
+  .workbench {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+  }
+
+  .bench-row {
+    grid-template-columns: 2.6rem minmax(0, 1fr);
+    gap: 0 8px;
+  }
+
+  .count {
+    font-size: 1.25rem;
+  }
+
+  .rest-note {
+    display: block;
+    margin-left: 0;
+  }
+}
+
+/* Printing gives the cutting list for the saw: the plan alone, in its own colors. */
+@media print {
+  @page {
+    margin: 12mm;
+  }
+
+  :root {
+    background: #ffffff;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  .page {
+    max-width: none;
+    padding: 0;
+  }
+
+  .masthead {
+    margin-bottom: 12px;
+  }
+
+  .masthead-nav,
+  .tagline,
+  .order,
+  .actions,
+  .colophon {
+    display: none;
+  }
+
+  .workbench {
+    display: block;
+  }
+
+  .pattern {
+    break-inside: avoid;
+  }
+
+  .pattern .bar {
+    animation: none;
+  }
+}

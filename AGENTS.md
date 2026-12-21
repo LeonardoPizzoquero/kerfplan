@@ -31,6 +31,7 @@ short path: some DLLs fail to load from long paths.
 | `mypy` | strict type checking of `src/kerfplan` |
 | `pytest --cov` | tests; fails below 90% coverage |
 | `python benchmarks/run.py` | solver quality table; run after any solver change |
+| `cd web && npm ci && npm run format:check && npm run lint && npm run typecheck && npm test && npm run build` | the web app; `npm test` includes the parity tests against the Python solvers |
 
 CI runs lint and types on Python 3.13, and tests on Linux and Windows with Python 3.11 and
 3.13, and on macOS with Python 3.13 only (hosted macOS runners queue for long).
@@ -48,6 +49,8 @@ CI runs lint and types on Python 3.13, and tests on Linux and Windows with Pytho
 | `examples/evolab/` | evolved candidates, as submitted to evolab |
 | `benchmarks/run.py` | reproducible results table for the README |
 | `tests/` | one test module per source module, plus `test_integrations.py` (MCP, evolab evaluator) |
+| `web/` | static site (Vite, React, TypeScript): `src/solver/` ports `algorithms.py` and `planner.py`, including CPython's random generator for the local search; `DESIGN.md` holds the visual tokens |
+| `web/scripts/parity_fixtures.py` | writes `web/src/solver/__fixtures__/parity.json` from the Python library; CI regenerates it and fails on any difference |
 
 ## Conventions
 
@@ -62,6 +65,10 @@ CI runs lint and types on Python 3.13, and tests on Linux and Windows with Pytho
 - **Measure, don't guess:** a solver change needs `benchmarks/run.py` numbers, and the
   README table is updated when they move.
 - New heuristics are tried as evolab candidates first, then folded into `algorithms.py`.
+- **The web solver must stay identical to the Python one.** Change `algorithms.py` or `planner.py`
+  and the TypeScript port in `web/src/solver/` together, run `python web/scripts/parity_fixtures.py`,
+  and commit the regenerated fixtures; `npm test` must pass.
+- In the web app, every user-facing string lives in `web/src/i18n.ts`, in `en` and `pt-BR`.
 - Commits follow [Conventional Commits](https://www.conventionalcommits.org/)
   (`feat:`, `fix:`, `refactor:`, `test:`, `docs:`, `chore:`).
 

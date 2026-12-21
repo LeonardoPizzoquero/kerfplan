@@ -23,6 +23,13 @@ desperdiçadas**. A melhoria final foi descoberta com o
 [evolab](https://github.com/LeonardoPizzoquero/evolab), num loop de evolução de
 algoritmos com IA.
 
+## No navegador
+
+A pasta [`web/`](web/) é um site estático: você informa o pedido e recebe o plano desenhado
+em escala, sob uma trena, para baixar em CSV ou imprimir para a serra. O cálculo é uma versão
+em TypeScript desta biblioteca, e o CI confere que as duas dão exatamente os mesmos planos.
+Nada é enviado para servidor.
+
 ## Instalação
 
 ```bash

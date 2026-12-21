@@ -38,3 +38,31 @@ jobs:
           python-version: ${{ matrix.python }}
       - run: pip install -e ".[mcp,dev]"
       - run: pytest --cov
+
+  web:
+    name: web (parity, lint, types, tests, build)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: parity cases match the Python library
+        working-directory: .
+        run: |
+          python web/scripts/parity_fixtures.py
+          git diff --exit-code -- web/src/solver/__fixtures__/parity.json
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+      - run: npm run format:check
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
