@@ -135,6 +135,41 @@ code {
   padding: 22px 22px 24px;
 }
 
+/* Bars or sheets: the first choice on the order sheet. */
+.mode-switch {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin: 0 0 18px;
+  border: 1.5px solid var(--graphite);
+  border-radius: 3px;
+}
+
+.mode-switch button {
+  border: 0;
+  background: transparent;
+  color: var(--graphite);
+  padding: 6px 10px;
+  font: 600 1.2rem var(--condensed);
+  cursor: pointer;
+}
+
+.mode-switch button + button {
+  border-left: 1.5px solid var(--graphite);
+}
+
+.mode-switch button[aria-pressed='true'] {
+  background: var(--graphite);
+  color: var(--galvanized);
+}
+
+.mode-switch button:focus-visible {
+  outline-offset: -5px;
+}
+
+.mode-switch button[aria-pressed='true']:focus-visible {
+  outline-color: var(--tape);
+}
+
 .intro {
   margin: 0 0 10px;
   max-width: 36em;
@@ -206,6 +241,31 @@ legend {
 .rows th:nth-child(2),
 .rows td:nth-child(2) {
   width: 28%;
+}
+
+/* Panels: width, height, quantity, name, grain, remove. */
+.panel-rows th:nth-child(2),
+.panel-rows td:nth-child(2) {
+  width: auto;
+}
+
+.panel-rows th:nth-child(3),
+.panel-rows td:nth-child(3) {
+  width: 16%;
+}
+
+.panel-rows th:nth-child(5),
+.panel-rows td:nth-child(5) {
+  width: 2.6rem;
+  text-align: center;
+}
+
+.grain {
+  width: 18px;
+  height: 18px;
+  margin: 5px 0 0;
+  accent-color: var(--graphite);
+  cursor: pointer;
 }
 
 .input,
@@ -414,6 +474,18 @@ legend {
   background: repeating-linear-gradient(135deg, var(--steel) 0 3px, var(--graphite) 3px 4px);
 }
 
+.swatch-offcut {
+  background: var(--steel);
+  box-shadow: inset 0 0 0 2px var(--tape);
+}
+
+.swatch-symbol {
+  display: inline-block;
+  width: 14px;
+  text-align: center;
+  font-weight: 600;
+}
+
 .actions {
   display: flex;
   gap: 8px;
@@ -566,7 +638,112 @@ legend {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .pattern .bar {
+  .pattern .bar,
+  .sheet-layout .sheet-drawing {
+    animation: none;
+  }
+
+  .sheet-frame {
+    max-width: 150mm;
+  }
+
+  .positions {
+    display: table;
+    width: 100%;
+    max-width: 150mm;
+    margin: 8px 0 4px;
+    border-collapse: collapse;
+    font-size: 9pt;
+  }
+
+  .positions caption {
+    text-align: left;
+    font-weight: 600;
+    padding-bottom: 2px;
+  }
+
+  .positions th,
+  .positions td {
+    padding: 1px 8px 1px 0;
+    border-bottom: 0.5pt solid var(--rule);
+    text-align: left;
+  }
+}
+
+/* Sheets: each layout drawn to scale under the same tape. */
+.sheet-frame {
+  width: var(--sheet-width, 100%);
+}
+
+.sheet-drawing {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: hidden;
+}
+
+.sheet-usable {
+  fill: var(--steel);
+}
+
+.sheet-kerf rect {
+  fill: var(--graphite);
+}
+
+.sheet-panel {
+  stroke: var(--graphite);
+  stroke-width: 1px;
+  vector-effect: non-scaling-stroke;
+}
+
+.sheet-piece text,
+.sheet-offcut text {
+  font-family: var(--condensed);
+  font-weight: 600;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+
+.sheet-piece text {
+  fill: #ffffff;
+}
+
+.sheet-offcut rect {
+  fill: none;
+  stroke: var(--tape);
+  stroke-width: 2.5px;
+  stroke-dasharray: 7 4;
+  vector-effect: non-scaling-stroke;
+}
+
+.sheet-offcut text {
+  fill: var(--graphite);
+}
+
+.sheet-bench .tape {
+  margin-bottom: 2px;
+}
+
+.sheet-layout {
+  margin-top: 18px;
+}
+
+.sheet-layout .count {
+  line-height: 1.3;
+}
+
+/* The panel positions are the cutting list on paper; on screen the drawing and summary carry them. */
+.positions {
+  display: none;
+}
+
+.sheet-layout .sheet-drawing {
+  animation: cut-in 520ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation-delay: calc(min(var(--row, 0), 10) * 70ms);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sheet-layout .sheet-drawing {
     animation: none;
   }
 }

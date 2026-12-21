@@ -49,3 +49,24 @@ plan follows the form.
 - Printable: the plan prints as a clean cutting list for the saw.
 - One motion moment: a new plan's bars are cut in from left to right, once; none with
   reduced motion.
+
+## Sheets
+
+A switch at the top of the order sheet chooses Bars or Sheets; each mode keeps its own order and
+plan. In sheets mode every distinct layout is drawn to scale as an SVG under the same tape, with
+its count (`3×`) in the left column, as the bars are:
+
+- the usable area is **Steel**, like unused bar length; the edge trim is a hatched band around it,
+  like scrap;
+- each panel is a rectangle in its RAL color (one per panel kind, in order of entry), labelled with
+  its name and size as ordered when the label fits, across or along the panel, at 12 px whatever
+  the drawing's scale; `↻` marks a panel turned 90°;
+- the kerf is drawn as **Graphite** strips to the right of and below each panel, never thinner
+  than a pixel;
+- the largest reusable offcut is outlined with a dashed **Tape** line and its size, the same
+  yellow that marks leftovers to keep in bars mode.
+
+Each drawing has a text alternative (panels per sheet and the offcut), and a one-line summary
+under it. Tall sheets are capped in width so a layout fits a phone screen. Printing adds a table
+of panel positions (x, y from the sheet corner) under each layout: the cutting list for the
+panel saw.

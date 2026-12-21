@@ -51,7 +51,7 @@ CI runs lint and types on Python 3.13, and tests on Linux and Windows with Pytho
 | `examples/evolab/` | evolved candidates, as submitted to evolab |
 | `benchmarks/run.py`, `benchmarks/sheets.py` | reproducible results tables (1D and 2D) for the README |
 | `tests/` | one test module per source module, plus `test_integrations.py` (MCP, evolab evaluator) |
-| `web/` | static site (Vite, React, TypeScript): `src/solver/` ports `algorithms.py` and `planner.py`, including CPython's random generator for the local search; `DESIGN.md` holds the visual tokens |
+| `web/` | static site (Vite, React, TypeScript) for bars and sheets: `src/solver/` ports `algorithms.py`, `planner.py` and `sheets.py` (plus the shelf baseline of `benchmarks/sheets.py`), including CPython's random generator for the local searches; `DESIGN.md` holds the visual tokens |
 | `web/scripts/parity_fixtures.py` | writes `web/src/solver/__fixtures__/parity.json` from the Python library; CI regenerates it and fails on any difference |
 
 ## Conventions
@@ -67,8 +67,9 @@ CI runs lint and types on Python 3.13, and tests on Linux and Windows with Pytho
 - **Measure, don't guess:** a solver change needs `benchmarks/run.py` numbers, and the
   README table is updated when they move.
 - New heuristics are tried as evolab candidates first, then folded into `algorithms.py`.
-- **The web solver must stay identical to the Python one.** Change `algorithms.py` or `planner.py`
-  and the TypeScript port in `web/src/solver/` together, run `python web/scripts/parity_fixtures.py`,
+- **The web solver must stay identical to the Python one.** Change `algorithms.py`, `planner.py`,
+  `sheets.py` or `shelf_ffdh` in `benchmarks/sheets.py` and the TypeScript port in `web/src/solver/`
+  (`algorithms.ts`, `planner.ts`, `sheets.ts`) together, run `python web/scripts/parity_fixtures.py`,
   and commit the regenerated fixtures; `npm test` must pass.
 - In the web app, every user-facing string lives in `web/src/i18n.ts`, in `en` and `pt-BR`.
 - Commits follow [Conventional Commits](https://www.conventionalcommits.org/)

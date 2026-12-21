@@ -59,7 +59,7 @@ export interface PlanOptions extends ImproveOptions {
 const stockName = (stock: Stock): string => stock.label || String(stock.length);
 
 /** Python's `round(x, ndigits)` for the values used here (ratios and percentages). */
-function roundTo(value: number, digits: number): number {
+export function roundTo(value: number, digits: number): number {
   const factor = 10 ** digits;
   return Math.round(value * factor) / factor;
 }

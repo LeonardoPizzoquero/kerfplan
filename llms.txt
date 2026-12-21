@@ -7,7 +7,7 @@
 - MCP: `kerfplan mcp` (stdio). Tools: `plan_cuts(stocks=[{length, qty?, label?}], pieces=[{length, qty, label?}], kerf=0, min_leftover=0)`, `minimum_bars(bar_length, pieces, kerf=0)`, `plan_sheet_cuts(sheet_width, sheet_height, panels=[{width, height, qty, label?, rotate?}], kerf=0, trim=0)`, `minimum_sheets(...)`.
 - CLI: `kerfplan plan --stock 6000 --piece 1200x10 --kerf 3 --json`; `kerfplan bound --stock 6000 --piece 1200x10`; `kerfplan sheets --sheet 2750x1850 --panel 700x396x8:door:grain --kerf 4 --trim 10 --json`; `kerfplan sheet-bound ...`. Add `--lang pt-BR` for Brazilian Portuguese output.
 - Python: `from kerfplan import Stock, Piece, plan_cuts` (1D); `from kerfplan import Panel, plan_sheets` (2D).
-- Browser: https://kerfplan.leonardopizzoquero.dev (the static site in `web/`) runs a TypeScript port of the same 1D solver (kept identical by parity tests).
+- Browser: https://kerfplan.leonardopizzoquero.dev (the static site in `web/`) runs a TypeScript port of the same solvers, for bars and for sheets (kept identical by parity tests).
 
 ## Tips for agents
 

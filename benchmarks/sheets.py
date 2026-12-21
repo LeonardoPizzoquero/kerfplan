@@ -24,12 +24,16 @@ SHEET = (2750, 1850)  # the most common MDF sheet in Brazil
 KERF, TRIM = 4, 10
 
 
-def shelf_ffdh(panels: list[Panel]) -> int:
-    """Sheets used by First Fit Decreasing Height (rotating a panel only to make it lie flat)."""
-    width, height = SHEET[0] - 2 * TRIM + KERF, SHEET[1] - 2 * TRIM + KERF
+def shelf_ffdh(
+    panels: list[Panel], sheet: tuple[int, int] = SHEET, kerf: int = KERF, trim: int = TRIM
+) -> int:
+    """Sheets used by First Fit Decreasing Height (rotating a panel only to make it lie flat).
+
+    The web app ports this baseline to compare against; `web/scripts/parity_fixtures.py` checks it."""
+    width, height = sheet[0] - 2 * trim + kerf, sheet[1] - 2 * trim + kerf
     items = []
     for p in panels:
-        w, h = p.width + KERF, p.height + KERF
+        w, h = p.width + kerf, p.height + kerf
         if p.rotate and (h > w or w > width):
             w, h = h, w
         items += [(w, h)] * p.qty

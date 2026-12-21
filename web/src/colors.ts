@@ -11,3 +11,18 @@ export function colorsByLength(plan: Plan): Map<number, string> {
   const lengths = [...new Set(plan.patterns.flatMap((p) => p.pieces))].sort((a, b) => b - a);
   return new Map(lengths.map((length, i) => [length, PALETTE[i % PALETTE.length]]));
 }
+
+/** The key of a panel kind: its size as ordered (before any turn) and its name. */
+export const panelKey = (width: number, height: number, label: string): string => `${width}×${height}|${label}`;
+
+/** One color per panel kind, in the order the panels were entered. */
+export function colorsByPanel(
+  panels: ReadonlyArray<{ width: number; height: number; label?: string }>,
+): Map<string, string> {
+  const colors = new Map<string, string>();
+  for (const panel of panels) {
+    const key = panelKey(panel.width, panel.height, panel.label ?? '');
+    if (!colors.has(key)) colors.set(key, PALETTE[colors.size % PALETTE.length]);
+  }
+  return colors;
+}

@@ -21,7 +21,7 @@ It also cuts **sheets** (2D, guillotine cuts, grain direction): see [Sheets (2D)
 
 It ships as a stdlib-only library, a CLI (English, with Brazilian Portuguese
 output on request), an MCP server for AI agents, and a [web app](web/) that runs
-the same 1D solver in the browser.
+the same solvers, for bars and for sheets, in the browser.
 
 ## Results
 
@@ -45,8 +45,9 @@ from 14% (FFD) to 4%.
 
 ## In the browser
 
-[kerfplan.leonardopizzoquero.dev](https://kerfplan.leonardopizzoquero.dev) runs the static site in [`web/`](web/): fill in the order, get the plan drawn to scale under a
-tape measure, download it as CSV or print it for the saw. The solver is a TypeScript port of
+[kerfplan.leonardopizzoquero.dev](https://kerfplan.leonardopizzoquero.dev) runs the static site in [`web/`](web/): fill in an order of bars or of sheets, get the plan drawn
+to scale under a tape measure (for sheets, every layout with its panels, kerf, trim and largest
+offcut), download it as CSV or print it for the saw. The solvers are a TypeScript port of
 this library, and CI checks that both return exactly the same plans (see
 [web/README.md](web/README.md)). Nothing is sent to a server.
 
@@ -169,7 +170,7 @@ Then ask your agent: *"I need 10 pieces of 1200 and 25 of 850 from 6 m tubes,
 
 ## Limitations
 
-- Sheets: one sheet size per plan, rectangular panels, guillotine cuts; the web app has 1D only for now.
+- Sheets: one sheet size per plan, rectangular panels, guillotine cuts.
 - With several bar sizes or limited stock, the planner uses the pattern heuristic without local search.
 - Lengths are integers in mm.
 

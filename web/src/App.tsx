@@ -2,8 +2,24 @@ import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'rea
 
 import { OrderEditor } from './components/OrderEditor';
 import { PlanView } from './components/PlanView';
+import { SheetPlanView } from './components/SheetPlanView';
+import { SheetsEditor } from './components/SheetsEditor';
 import { LANGUAGES, type Language, type MessageKey, detectLanguage, translator } from './i18n';
-import { EXAMPLES, type OrderForm, type SolveRequest, exampleForm, parseOrder, planToCsv } from './order';
+import {
+  EXAMPLES,
+  type Mode,
+  type OrderForm,
+  SHEET_EXAMPLES,
+  type SheetsForm,
+  type SheetsRequest,
+  type SolveRequest,
+  exampleForm,
+  parseOrder,
+  parseSheets,
+  planToCsv,
+  sheetPlanToCsv,
+  sheetsExampleForm,
+} from './order';
 import { type SolveReply, solve } from './solver/solve';
 
 const REPO = 'https://github.com/LeonardoPizzoquero/kerfplan';
@@ -11,7 +27,7 @@ const AUTHOR = 'https://www.leonardopizzoquero.dev';
 const LANGUAGE_KEY = 'kerfplan-language';
 
 /** Sends requests to a Web Worker, or solves inline where workers do not exist (tests). */
-function useSolver(): (request: SolveRequest) => Promise<SolveReply> {
+function useSolver(): (request: SolveRequest | SheetsRequest) => Promise<SolveReply> {
   const worker = useRef<Worker | null>(null);
   const waiting = useRef(new Map<number, (reply: SolveReply) => void>());
   const counter = useRef(0);
@@ -28,7 +44,7 @@ function useSolver(): (request: SolveRequest) => Promise<SolveReply> {
       worker.current = null;
     };
   }, []);
-  return useCallback((request: SolveRequest) => {
+  return useCallback((request: SolveRequest | SheetsRequest) => {
     const id = ++counter.current;
     if (!worker.current) return Promise.resolve(solve({ id, request }));
     return new Promise((resolve) => {
@@ -44,51 +60,105 @@ function initialLanguage(): Language {
   return detectLanguage(navigator.languages ?? [navigator.language]);
 }
 
-interface Result {
-  id: number;
-  reply: Extract<SolveReply, { ok: true }>;
-  request: SolveRequest;
+type Result =
+  | { kind: 'bars'; id: number; reply: Extract<SolveReply, { kind: 'bars' }>; request: SolveRequest }
+  | { kind: 'sheets'; id: number; reply: Extract<SolveReply, { kind: 'sheets' }>; request: SheetsRequest };
+
+type Problem = { key: MessageKey; params: Record<string, string | number> };
+
+/** What each mode shows: its own fields to highlight, error, last plan and progress. */
+interface ModeState {
+  invalid: ReadonlySet<string>;
+  error: Problem | null;
+  result: Result | null;
+  busy: boolean;
+}
+
+const IDLE: ModeState = { invalid: new Set(), error: null, result: null, busy: false };
+const MODES: Mode[] = ['bars', 'sheets'];
+
+function download(text: string, filename: string): void {
+  const blob = new Blob([text], { type: 'text/csv;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = filename;
+  link.click();
+  URL.revokeObjectURL(url);
 }
 
 export default function App() {
   const [language, setLanguage] = useState<Language>(initialLanguage);
   const tr = useMemo(() => translator(language), [language]);
   const { t } = tr;
+  const [mode, setMode] = useState<Mode>('bars');
   const [form, setForm] = useState<OrderForm>(() => exampleForm(EXAMPLES[0]));
-  const [invalid, setInvalid] = useState<ReadonlySet<string>>(new Set());
-  const [error, setError] = useState<{ key: MessageKey; params: Record<string, string | number> } | null>(null);
-  const [result, setResult] = useState<Result | null>(null);
-  const [busy, setBusy] = useState(false);
-  const latest = useRef(0);
+  const [sheetsForm, setSheetsForm] = useState<SheetsForm>(() => sheetsExampleForm(SHEET_EXAMPLES[0]));
+  const [states, setStates] = useState<Record<Mode, ModeState>>({ bars: IDLE, sheets: IDLE });
+  const { invalid, error, result, busy } = states[mode];
+  const counter = useRef(0);
+  const latest = useRef<Record<Mode, number>>({ bars: 0, sheets: 0 });
   const runSolver = useSolver();
+  const patch = useCallback(
+    (target: Mode, change: Partial<ModeState>) =>
+      setStates((current) => ({ ...current, [target]: { ...current[target], ...change } })),
+    [],
+  );
 
   useEffect(() => {
     document.documentElement.lang = language;
     localStorage.setItem(LANGUAGE_KEY, language);
   }, [language]);
 
+  const run = useCallback(
+    async (target: Mode, request: SolveRequest | SheetsRequest) => {
+      const id = ++counter.current;
+      latest.current[target] = id;
+      patch(target, { invalid: new Set(), busy: true });
+      const reply = await runSolver(request);
+      if (id !== latest.current[target]) return; // a newer request superseded this one
+      if (!reply.ok) {
+        const key = `error${reply.code[0].toUpperCase()}${reply.code.slice(1)}` as MessageKey;
+        patch(target, { busy: false, error: { key, params: reply.params } });
+      } else if (reply.kind === 'bars') {
+        patch(target, {
+          busy: false,
+          error: null,
+          result: { kind: 'bars', id, reply, request: request as SolveRequest },
+        });
+      } else {
+        patch(target, {
+          busy: false,
+          error: null,
+          result: { kind: 'sheets', id, reply, request: request as SheetsRequest },
+        });
+      }
+    },
+    [runSolver, patch],
+  );
+
   const calculate = useCallback(
     async (current: OrderForm) => {
       const parsed = parseOrder(current);
-      setInvalid(parsed.ok ? new Set() : parsed.invalid);
       if (!parsed.ok) {
-        setError({ key: parsed.error, params: {} });
+        patch('bars', { invalid: parsed.invalid, error: { key: parsed.error, params: {} } });
         return;
       }
-      const run = ++latest.current;
-      setBusy(true);
-      const reply = await runSolver(parsed.request);
-      if (run !== latest.current) return; // a newer request superseded this one
-      setBusy(false);
-      if (reply.ok) {
-        setError(null);
-        setResult({ id: run, reply, request: parsed.request });
-      } else {
-        const key = `error${reply.code[0].toUpperCase()}${reply.code.slice(1)}` as MessageKey;
-        setError({ key, params: reply.params });
-      }
+      await run('bars', parsed.request);
     },
-    [runSolver],
+    [run, patch],
+  );
+
+  const calculateSheets = useCallback(
+    async (current: SheetsForm) => {
+      const parsed = parseSheets(current);
+      if (!parsed.ok) {
+        patch('sheets', { invalid: parsed.invalid, error: { key: parsed.error, params: {} } });
+        return;
+      }
+      await run('sheets', parsed.request);
+    },
+    [run, patch],
   );
 
   // Solve the first example on load; later runs follow user actions.
@@ -98,29 +168,35 @@ export default function App() {
   }, [calculate]);
 
   const loadExample = (index: number) => {
+    if (mode === 'sheets') {
+      const next = sheetsExampleForm(SHEET_EXAMPLES[index]);
+      setSheetsForm(next);
+      void calculateSheets(next);
+      return;
+    }
     const next = exampleForm(EXAMPLES[index]);
     setForm(next);
     void calculate(next);
   };
 
+  // The sheets plan is solved the first time its mode opens.
+  const switchMode = (next: Mode) => {
+    setMode(next);
+    if (next === 'sheets' && !states.sheets.result && !states.sheets.busy && !states.sheets.error) {
+      void calculateSheets(sheetsForm);
+    }
+  };
+
   const labels = useMemo(() => {
     const map = new Map<number, string>();
-    for (const piece of result?.request.pieces ?? []) {
+    if (result?.kind !== 'bars') return map;
+    for (const piece of result.request.pieces) {
       if (piece.label && !map.has(piece.length)) map.set(piece.length, piece.label);
     }
     return map;
   }, [result]);
 
-  const download = () => {
-    if (!result) return;
-    const blob = new Blob([planToCsv(result.reply.plan, tr)], { type: 'text/csv;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = 'kerfplan.csv';
-    link.click();
-    URL.revokeObjectURL(url);
-  };
+  const examples = mode === 'sheets' ? SHEET_EXAMPLES : EXAMPLES;
 
   return (
     <div className="page">
@@ -150,13 +226,21 @@ export default function App() {
           className="order"
           onSubmit={(event) => {
             event.preventDefault();
-            void calculate(form);
+            if (mode === 'sheets') void calculateSheets(sheetsForm);
+            else void calculate(form);
           }}
         >
-          <p className="intro">{t('intro')}</p>
+          <div className="mode-switch" role="group" aria-label={t('modeLabel')}>
+            {MODES.map((m) => (
+              <button key={m} type="button" aria-pressed={m === mode} onClick={() => switchMode(m)}>
+                {t(m === 'bars' ? 'modeBars' : 'modeSheets')}
+              </button>
+            ))}
+          </div>
+          <p className="intro">{t(mode === 'sheets' ? 'sheetsIntro' : 'intro')}</p>
           <p className="examples">
             {t('examples')}{' '}
-            {EXAMPLES.map((example, i) => (
+            {examples.map((example, i) => (
               <Fragment key={example.key}>
                 {i > 0 && ', '}
                 <button type="button" className="text-button" onClick={() => loadExample(i)}>
@@ -165,7 +249,11 @@ export default function App() {
               </Fragment>
             ))}
           </p>
-          <OrderEditor form={form} invalid={invalid} tr={tr} onChange={setForm} />
+          {mode === 'sheets' ? (
+            <SheetsEditor form={sheetsForm} invalid={invalid} tr={tr} onChange={setSheetsForm} />
+          ) : (
+            <OrderEditor form={form} invalid={invalid} tr={tr} onChange={setForm} />
+          )}
           <button type="submit" className="calculate" disabled={busy}>
             {busy ? t('calculating') : t('calculate')}
           </button>
@@ -177,7 +265,16 @@ export default function App() {
         </form>
 
         <div className="result" aria-live="polite" aria-busy={busy}>
-          {result ? (
+          {result?.kind === 'sheets' ? (
+            <SheetPlanView
+              plan={result.reply.plan}
+              planId={result.id}
+              panels={result.request.panels}
+              shelfSheets={result.reply.shelfSheets}
+              tr={tr}
+              onDownload={() => download(sheetPlanToCsv(result.reply.plan, tr), 'kerfplan-sheets.csv')}
+            />
+          ) : result?.kind === 'bars' ? (
             <PlanView
               plan={result.reply.plan}
               planId={result.id}
@@ -185,7 +282,7 @@ export default function App() {
               kerf={result.request.kerf}
               labels={labels}
               tr={tr}
-              onDownload={download}
+              onDownload={() => download(planToCsv(result.reply.plan, tr), 'kerfplan.csv')}
             />
           ) : (
             <p className="empty">{t('emptyResult')}</p>
