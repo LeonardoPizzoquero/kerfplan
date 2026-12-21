@@ -1,9 +1,9 @@
 ---
-name: cortes
-description: Plan how to cut bars, tubes, aluminium profiles or timber with the least waste, using the cortes MCP tools. Use when the user describes an order of pieces to cut from stock lengths (e.g. "10 pieces of 1200 mm from 6 m bars"), mentions saw kerf, offcuts/retalhos, or asks how many bars to buy.
+name: kerfplan
+description: Plan how to cut bars, tubes, aluminium profiles or timber with the least waste, using the kerfplan MCP tools. Use when the user describes an order of pieces to cut from stock lengths (e.g. "10 pieces of 1200 mm from 6 m bars"), mentions saw kerf, offcuts, or asks how many bars to buy.
 ---
 
-# Cutting plans with cortes
+# Cutting plans with kerfplan
 
 1. Collect the inputs. Ask only for what is missing:
    - stock bar length(s), and whether quantity is limited
@@ -16,6 +16,7 @@ description: Plan how to cut bars, tubes, aluminium profiles or timber with the 
    - the headline: bars per size, efficiency, scrap, reusable leftovers
    - the patterns as a cutting list ("5× bar 6000: 850×5 + 430×4, leftover 6 mm")
    - whether it is optimal (bars used == lower_bound), or how many bars from optimal it can be at most
-4. Offer the CSV for the shop floor (`cortes plano ... --csv-out plano.csv`) when they use the CLI.
+4. When they use the CLI, offer the CSV for the shop floor (`kerfplan plan ... --csv-out plan.csv`),
+   and `--lang pt-BR` for Brazilian Portuguese output.
 
 Do not invent kerf or leftover values silently. Either ask, or state the assumption.
