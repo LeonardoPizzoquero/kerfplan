@@ -1,6 +1,6 @@
 [project]
 name = "kerfplan"
-version = "0.3.0"
+version = "0.3.1"
 description = "Cutting plans that waste less, for bars, tubes and profiles (1D) and sheets with guillotine cuts (2D): saw kerf, offcuts, reusable leftovers, grain direction and a proven optimality bound. Library, CLI and MCP server."
 readme = "README.md"
 license = "MIT"
