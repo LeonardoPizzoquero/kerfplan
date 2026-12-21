@@ -20,7 +20,7 @@ def main() -> None:
         inst = json.loads(f.read_text(encoding="utf-8"))
         items = [tuple(x) for x in inst["items"]]
         t0 = time.perf_counter()
-        bars = mod.solve(inst["L"], inst["kerf"], items)
+        bars = mod.solve(inst["bar_length"], inst["kerf"], items)
         out[f.stem] = {"bars": [list(map(int, b)) for b in bars], "seconds": time.perf_counter() - t0}
     print("RESULT " + json.dumps(out), flush=True)
 

@@ -1,4 +1,4 @@
-# cortes
+# kerfplan
 
 **Planos de corte de barras, tubos e perfis que desperdiçam menos, para pequenas indústrias e seus agentes de IA.**
 
@@ -6,53 +6,70 @@
 
 Uma serralheria, vidraçaria ou marcenaria recebe um pedido ("10 peças de 1200
 mm, 25 de 850 mm...") e precisa cortar tudo de barras de 6 metros. Quase sempre
-o plano é feito à mão ou com o algoritmo mais simples que existe. O cortes
+o plano é feito à mão ou com o algoritmo mais simples que existe. O kerfplan
 planeja com as regras reais da produção:
 
-- **espessura da serra** (cada corte come alguns milímetros)
+- **espessura da serra** (o *kerf*): cada corte consome alguns milímetros
 - **retalhos que já estão no estoque**, usados primeiro quando dão o mesmo resultado
 - **sobras reaproveitáveis**: acima de um tamanho mínimo, voltam ao estoque e não contam como sucata
 - **vários tamanhos de barra** ao mesmo tempo
-- um **mínimo teórico comprovado**: quando o plano chega nele, a ferramenta avisa que não dá para fazer melhor
+- um **mínimo comprovado**: quando o plano chega nele, a ferramenta avisa que não dá para fazer melhor
 
 ## Resultado
 
-Em 19 pedidos de teste, o método mais comum (FFD) usou **42 barras a mais** que o
-mínimo comprovado. O cortes usou **20**, ou seja, **52% menos barras
+Em 19 pedidos de teste, o método mais comum (FFD) usou **42 barras a mais** que
+o mínimo comprovado. O kerfplan usou **20**, ou seja, **52% menos barras
 desperdiçadas**. A melhoria final foi descoberta com o
-[evolab](https://github.com/LeonardoPizzoquero/evolab), num loop de evolução de algoritmos com IA.
+[evolab](https://github.com/LeonardoPizzoquero/evolab), num loop de evolução de
+algoritmos com IA.
 
 ## Instalação
 
 ```bash
-pip install "cortes[mcp] @ git+https://github.com/LeonardoPizzoquero/cortes"
+pip install "kerfplan[mcp] @ git+https://github.com/LeonardoPizzoquero/kerfplan"
 ```
 
 ## Uso
 
+A interface é em inglês. Para a saída em português, use `--lang pt-BR` ou
+defina a variável de ambiente `KERFPLAN_LANG=pt-BR`.
+
 ```bash
-cortes plano --barra 6000 --retalho 2400x3 \
-  --peca 1200x10:montante --peca 850x25 --peca 430x40 --peca 2300x6 \
-  --serra 3 --sobra-min 300
+kerfplan plan --stock 6000 --offcut 2400x3 \
+  --piece 1200x10:montante --piece 850x25 --piece 430x40 --piece 2300x6 \
+  --kerf 3 --min-leftover 300 --lang pt-BR
 ```
 
-- `--barra 6000`: barra nova, sem limite de quantidade. Use `6000x20` se só houver 20.
-- `--retalho 2400x3`: retalhos em estoque (3 de 2,4 m).
-- `--peca 1200x10:montante`: 10 peças de 1200 mm, com um rótulo opcional.
-- `--serra 3`: espessura da lâmina em mm.
-- `--sobra-min 300`: sobras a partir de 300 mm voltam ao estoque.
-- `--csv pedido.csv`: lê o pedido de uma planilha (comprimento; quantidade; rótulo).
-- `--csv-out plano.csv`: salva o plano para a produção.
-- `--json`: saída para integrações e agentes.
+```
+Plano de corte: 13 barras, aproveitamento de 95,6%
+  Barras usadas: 10 × 6000, 3 × retalho 2400
+  Sucata: 776 mm | sobras reaproveitáveis: 1.970 mm | perda na serra: 204 mm
+  ...
+```
+
+| Opção | Significado |
+|---|---|
+| `--stock 6000` | barra nova de 6000 mm, sem limite. Use `6000x20` se só houver 20 |
+| `--offcut 2400x3` | retalhos em estoque (3 de 2,4 m), usados primeiro |
+| `--piece 1200x10:montante` | 10 peças de 1200 mm, com um rótulo opcional |
+| `--pieces-csv pedido.csv` | lê o pedido de uma planilha (comprimento; quantidade; rótulo) |
+| `--kerf 3` | espessura da serra em mm |
+| `--min-leftover 300` | sobras a partir de 300 mm voltam ao estoque |
+| `--csv-out plano.csv` | salva o plano para a produção (com `;`, que abre direto no Excel em português) |
+| `--json` | saída para integrações e agentes |
 
 ## Com agentes de IA (MCP)
 
 ```bash
-claude mcp add cortes -- cortes mcp
+claude mcp add kerfplan -- kerfplan mcp
 ```
 
 Depois é só pedir: *"Preciso de 10 peças de 1200 e 25 de 850 em tubo de 6 m,
 serra de 3 mm, e tenho 3 retalhos de 2,4 m. Como corto?"*
+
+## Contribuindo
+
+Veja o [AGENTS.md](AGENTS.md) (em inglês): configuração, checagens e convenções do projeto.
 
 ## Licença
 

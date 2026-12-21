@@ -1,27 +1,73 @@
 # AGENTS.md
 
-For agents working **on** this repository. To **use** cortes, see `llms.txt` and `skills/cortes/SKILL.md`.
+Guidance for AI coding agents (and humans) working **on** this repository.
+To **use** kerfplan as a tool, read [`llms.txt`](llms.txt) and the
+[skill](skills/kerfplan/SKILL.md) instead.
 
-## Setup and checks
+## Project in one paragraph
+
+kerfplan builds 1D cutting plans (bars, tubes, profiles) with the fewest bars,
+handling saw kerf, offcuts in stock, reusable leftovers and several bar sizes.
+It ships as a stdlib-only Python library, a CLI and an MCP server. Its default
+solver was improved with [evolab](https://github.com/LeonardoPizzoquero/evolab);
+the evolab problem lives in `evolab/cutting-stock-1d/`.
+
+## Setup
 
 ```bash
+python -m venv .venv && . .venv/bin/activate   # Windows: .venv\Scripts\activate
 pip install -e ".[mcp,dev]"
-pytest -q                     # ~6 s
-python benchmarks/run.py      # results table for the README
 ```
+
+On Windows, if the repository path is very long, create the virtualenv in a
+short path: some DLLs fail to load from long paths.
+
+## Checks (all must pass before a commit)
+
+| Command | What it checks |
+|---|---|
+| `ruff check .` | lint (pycodestyle, pyflakes, isort, bugbear, pyupgrade, naming, pylint subset) |
+| `ruff format --check .` | formatting (run `ruff format .` to fix) |
+| `mypy` | strict type checking of `src/kerfplan` |
+| `pytest --cov` | tests; fails below 90% coverage |
+| `python benchmarks/run.py` | solver quality table; run after any solver change |
+
+CI runs lint and types on Python 3.13, and tests on Linux, Windows and macOS
+with Python 3.11 and 3.13.
 
 ## Layout
 
-- `src/cortes/algorithms.py`: core solvers (`ffd`, `bfd`, `pattern_greedy`, `portfolio`, `best_of`), `best_fill` (exact bitset DP), `lower_bound` (L1 + Martello–Toth L2), `improve` (local search)
-- `src/cortes/planner.py`: shop-floor planner (several stocks, offcuts, kerf, reusable leftovers)
-- `src/cortes/cli.py`: CLI, Portuguese output with English aliases, `--json`
-- `src/cortes/mcp_server.py`: MCP tools
-- `evolab/cutting-stock-1d/`: evolab problem used to evolve the solver (`EVOLAB_PROBLEMS=./evolab`)
-- `examples/evolab/`: candidates from the evolution run
+| Path | Contents |
+|---|---|
+| `src/kerfplan/algorithms.py` | solvers (`ffd`, `bfd`, `pattern_greedy`, `portfolio`, `best_of`), `best_fill` (exact bitset DP), `lower_bound` (material + Martello–Toth L2), `improve` (local search) |
+| `src/kerfplan/planner.py` | shop-floor planner: several stocks, offcuts, kerf, reusable leftovers |
+| `src/kerfplan/cli.py` | CLI (`plan`, `bound`, `mcp`), `--json` everywhere |
+| `src/kerfplan/i18n.py` | every user-facing CLI string, in `en` and `pt-BR` |
+| `src/kerfplan/mcp_server.py` | MCP tools `plan_cuts` and `minimum_bars` |
+| `evolab/cutting-stock-1d/` | evolab problem (evaluator, generator, FFD baseline) |
+| `examples/evolab/` | evolved candidates, as submitted to evolab |
+| `benchmarks/run.py` | reproducible results table for the README |
+| `tests/` | one test module per source module, plus `test_integrations.py` (MCP, evolab evaluator) |
 
-## Rules
+## Conventions
 
-- Library code stays stdlib-only. `mcp` is an optional extra.
-- Every solver must return exactly the pieces ordered. Tests check the multiset and the kerf.
-- Any change to a solver: run `benchmarks/run.py` and update the README table if the numbers move.
-- New heuristics should be tried as evolab candidates first, then folded into `algorithms.py`.
+- **English only in code**: identifiers, comments, docstrings, commit messages,
+  CLI flags and default output. Portuguese exists only as a translation in
+  `i18n.py` (selected with `--lang pt-BR` or `KERFPLAN_LANG`) and in `README.pt-BR.md`.
+- **No user-facing string outside `i18n.py`.** Add new messages to every language.
+- **Library code stays stdlib-only.** `mcp` is an optional extra imported lazily by the CLI.
+- **Types:** full annotations; `mypy --strict` must pass. Prefer small pure functions.
+- **Solvers must cut exactly the order.** Tests check the multiset of pieces and
+  the kerf for every solver; keep it that way for new ones.
+- **Measure, don't guess:** a solver change needs `benchmarks/run.py` numbers, and the
+  README table is updated when they move.
+- New heuristics are tried as evolab candidates first, then folded into `algorithms.py`.
+- Commits follow [Conventional Commits](https://www.conventionalcommits.org/)
+  (`feat:`, `fix:`, `refactor:`, `test:`, `docs:`, `chore:`).
+
+## Definition of done
+
+1. All checks in the table above pass locally.
+2. New behaviour has tests; bug fixes have a regression test.
+3. Docs updated: README (both languages, if user-facing), `llms.txt` and the skill
+   if the CLI or MCP surface changed.

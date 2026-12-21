@@ -14,54 +14,61 @@ import json
 import random
 from collections import Counter
 from pathlib import Path
+from typing import Any
 
-L = 6000
+BAR_LENGTH = 6000
+Instance = dict[str, Any]
 
 
-def shop(seed: int) -> dict:
+def _instance(kerf: int, lengths: Counter[int], **extra: Any) -> Instance:
+    items = sorted(([length, qty] for length, qty in lengths.items()), reverse=True)
+    return {"bar_length": BAR_LENGTH, "kerf": kerf, "items": items, **extra}
+
+
+def shop(seed: int) -> Instance:
     rng = random.Random(seed)
-    types = rng.randint(8, 25)
-    lengths = rng.sample(range(200, 2600, 5), types)
-    items = [[w, rng.choice([1, 2, 4, 6, 8, 10, 12, 20, 30, 40])] for w in lengths]
-    return {"L": L, "kerf": 3, "items": items}
+    lengths = rng.sample(range(200, 2600, 5), rng.randint(8, 25))
+    quantities = [1, 2, 4, 6, 8, 10, 12, 20, 30, 40]
+    return _instance(3, Counter({length: rng.choice(quantities) for length in lengths}))
 
 
-def uniform(seed: int) -> dict:
+def uniform(seed: int) -> Instance:
     rng = random.Random(seed)
-    c = Counter(rng.randint(300, 3000) for _ in range(rng.randint(120, 250)))
-    return {"L": L, "kerf": 0, "items": sorted([[w, q] for w, q in c.items()], reverse=True)}
+    return _instance(0, Counter(rng.randint(300, 3000) for _ in range(rng.randint(120, 250))))
 
 
-def large(seed: int) -> dict:
+def large(seed: int) -> Instance:
     rng = random.Random(seed)
-    c = Counter(rng.randint(1500, 3600) for _ in range(rng.randint(80, 160)))
-    return {"L": L, "kerf": 2, "items": sorted([[w, q] for w, q in c.items()], reverse=True)}
+    return _instance(2, Counter(rng.randint(1500, 3600) for _ in range(rng.randint(80, 160))))
 
 
-def triplets(seed: int) -> dict:
+def triplets(seed: int) -> Instance:
     rng = random.Random(seed)
-    c: Counter = Counter()
-    n = rng.choice([60, 90, 120])
-    for _ in range(n // 3):
+    lengths: Counter[int] = Counter()
+    n_pieces = rng.choice([60, 90, 120])
+    for _ in range(n_pieces // 3):
         while True:
-            a = rng.randint(1500, 2999)
-            b = rng.randint(1500, 2999)
-            cc = L - a - b
-            if 1500 <= cc <= 2999:
+            first, second = rng.randint(1500, 2999), rng.randint(1500, 2999)
+            third = BAR_LENGTH - first - second
+            if 1500 <= third <= 2999:
                 break
-        c.update([a, b, cc])
-    return {"L": L, "kerf": 0, "items": sorted([[w, q] for w, q in c.items()], reverse=True), "optimum": n // 3}
+        lengths.update([first, second, third])
+    return _instance(0, lengths, optimum=n_pieces // 3)
+
+
+GENERATORS = {"shop": shop, "uniform": uniform, "large": large, "triplets": triplets}
+SPLITS = {
+    "dev": [("shop", 1), ("shop", 2), ("shop", 3), ("shop", 4), ("uniform", 5), ("uniform", 6),
+            ("uniform", 7), ("large", 8), ("large", 9), ("large", 10)],
+    "holdout": [("shop", 101), ("shop", 102), ("uniform", 103), ("uniform", 104), ("large", 105),
+                ("large", 106), ("triplets", 107), ("triplets", 108), ("triplets", 109)],
+}  # fmt: skip
 
 
 def prepare(data_dir: Path) -> None:
-    splits = {
-        "dev": [("shop", s) for s in (1, 2, 3, 4)] + [("uniform", s) for s in (5, 6, 7)] + [("large", s) for s in (8, 9, 10)],
-        "holdout": [("shop", s) for s in (101, 102)] + [("uniform", s) for s in (103, 104)]
-                   + [("large", s) for s in (105, 106)] + [("triplets", s) for s in (107, 108, 109)],
-    }
-    gens = {"shop": shop, "uniform": uniform, "large": large, "triplets": triplets}
-    for split, specs in splits.items():
-        d = Path(data_dir) / split
-        d.mkdir(parents=True, exist_ok=True)
-        for fam, seed in specs:
-            (d / f"{fam}-{seed}.json").write_text(json.dumps(gens[fam](seed)), encoding="utf-8")
+    for split, specs in SPLITS.items():
+        split_dir = Path(data_dir) / split
+        split_dir.mkdir(parents=True, exist_ok=True)
+        for family, seed in specs:
+            instance = GENERATORS[family](seed)
+            (split_dir / f"{family}-{seed}.json").write_text(json.dumps(instance), encoding="utf-8")

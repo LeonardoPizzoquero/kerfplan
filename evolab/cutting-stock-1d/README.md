@@ -9,12 +9,12 @@ real money here: most of them use First Fit Decreasing or plan by hand.
 One Python file with:
 
 ```python
-def solve(L: int, kerf: int, items: list[tuple[int, int]]) -> list[list[int]]:
-    """L: bar length (mm). kerf: saw width (mm). items: [(piece length, quantity), ...].
+def solve(bar_length: int, kerf: int, items: list[tuple[int, int]]) -> list[list[int]]:
+    """bar_length: bar length (mm). kerf: saw width (mm). items: [(piece length, quantity), ...].
     Return the bars, each a list of piece lengths."""
 ```
 
-- A bar is valid if `sum(pieces) + (len(pieces) - 1) * kerf <= L`.
+- A bar is valid if `sum(pieces) + (len(pieces) - 1) * kerf <= bar_length`.
 - The pieces you cut must match the order **exactly** (same lengths, same quantities).
 - At most 5 s per instance. Pure Python, imports limited to
   `collections itertools heapq math bisect functools operator random typing dataclasses array time`.
