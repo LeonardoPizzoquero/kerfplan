@@ -111,6 +111,7 @@ const en = {
   footerLibrary: 'Also a Python library, a command-line tool and an MCP server for AI agents:',
   footerBy: 'Made by',
   license: 'Open source under the MIT license.',
+  privacy: 'Privacy',
 } as const;
 
 export type MessageKey = keyof typeof en;
@@ -227,6 +228,7 @@ const ptBR: Record<MessageKey, string> = {
     'Também é uma biblioteca Python, uma ferramenta de linha de comando e um servidor MCP para agentes de IA:',
   footerBy: 'Feito por',
   license: 'Código aberto sob a licença MIT.',
+  privacy: 'Privacidade',
 };
 
 const MESSAGES: Record<Language, Record<MessageKey, string>> = { en, 'pt-BR': ptBR };

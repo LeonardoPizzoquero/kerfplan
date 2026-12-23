@@ -295,7 +295,8 @@ export default function App() {
           {t('footerLibrary')} <code>pip install kerfplan</code>
         </p>
         <p>
-          {t('footerBy')} <a href={AUTHOR}>Leonardo Pizzoquero</a>. {t('license')}
+          {t('footerBy')} <a href={AUTHOR}>Leonardo Pizzoquero</a>. {t('license')}{' '}
+          <a href={`${AUTHOR}/${language === 'pt-BR' ? 'pt-br' : 'en'}/privacy`}>{t('privacy')}</a>
         </p>
       </footer>
     </div>
