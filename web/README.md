@@ -45,7 +45,11 @@ panics with "lib.d.ts does not exist", work from a shorter folder.
 
 ## Deploy
 
-Any static host works. On Vercel, import the repository and set the **root directory** to `web`;
-the Vite preset needs no other settings.
+Any static host works: `npm run build` writes the site to `dist/`. The published site runs on Cloudflare
+Workers static assets, built from `main` with `web` as the **root directory** and this deploy command:
+
+```bash
+npx wrangler deploy --assets=./dist --name=kerfplan --compatibility-date=2026-12-01
+```
 
 The design is described in [DESIGN.md](DESIGN.md).
